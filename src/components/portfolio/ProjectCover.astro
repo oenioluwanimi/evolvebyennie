@@ -1,0 +1,108 @@
+---
+/**
+ * Project cover. When the project has a real screenshot (`cover` in its frontmatter) it is
+ * rendered through astro:assets as responsive WebP. Otherwise a generated, labelled artwork in
+ * the project's palette stands in, so it can never be mistaken for client work.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props {
+  title: string;
+  palette: { bg: string; fg: string; accent: string };
+  motif: 'grid' | 'arc' | 'facet';
+  cover?: ImageMetadata;
+  sizes?: string;
+  coverAlt?: string;
+  parallax?: boolean;
+  label?: boolean;
+  class?: string;
+  eager?: boolean;
+}
+const { title, palette, motif, cover, coverAlt, parallax = true, label = true, class: className, eager = false, sizes = '(max-width: 860px) 100vw, 50vw' } = Astro.props;
+const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+<div class:list={['cover', className]} style={`--p-bg:${palette.bg};--p-fg:${palette.fg};--p-accent:${palette.accent}`}>
+  <div class="cover-inner" data-parallax={parallax ? '0.14' : undefined}>
+    {cover ? (
+      <Image src={cover} alt={coverAlt ?? ''} widths={[480, 800, 1200, 1800, 2400]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+    ) : (
+      <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Abstract cover artwork for ${title}`}>
+        <defs>
+          <radialGradient id={`g1-${id}`} cx="70%" cy="35%" r="70%">
+            <stop offset="0" stop-color={palette.accent} stop-opacity="0.55" />
+            <stop offset="1" stop-color={palette.bg} stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id={`g2-${id}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color={palette.fg} stop-opacity="0.9" />
+            <stop offset="1" stop-color={palette.accent} stop-opacity="0.6" />
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="1000" fill={palette.bg} />
+        <rect width="1600" height="1000" fill={`url(#g1-${id})`} />
+        {motif === 'grid' && (
+          <g fill="none" stroke={palette.fg} stroke-opacity="0.12">
+            {Array.from({ length: 17 }, (_, i) => <path d={`M${i * 100} 0V1000`} />)}
+            {Array.from({ length: 11 }, (_, i) => <path d={`M0 ${i * 100}H1600`} />)}
+            <rect x="880" y="150" width="380" height="700" rx="56" stroke={`url(#g2-${id})`} stroke-opacity="1" stroke-width="3" />
+            <rect x="905" y="175" width="330" height="650" rx="38" stroke-opacity="0.35" />
+            <rect x="560" y="330" width="250" height="420" rx="34" stroke={`url(#g2-${id})`} stroke-opacity="0.8" stroke-width="2" />
+            <circle cx="1070" cy="500" r="120" stroke={palette.accent} stroke-opacity="0.9" stroke-width="2" />
+          </g>
+        )}
+        {motif === 'arc' && (
+          <g fill="none" stroke={palette.fg}>
+            {Array.from({ length: 9 }, (_, i) => (
+              <circle cx="1100" cy="1050" r={180 + i * 85} stroke-opacity={0.5 - i * 0.05} stroke-width={i === 2 ? 3 : 1.2} />
+            ))}
+            <circle cx="1100" cy="480" r="70" fill={palette.accent} fill-opacity="0.85" stroke="none" />
+            <path d="M0 760 C 420 690 780 820 1600 700" stroke={palette.accent} stroke-opacity="0.7" stroke-width="2" />
+          </g>
+        )}
+        {motif === 'facet' && (
+          <g fill="none" stroke={`url(#g2-${id})`} stroke-width="2">
+            <path d="M1050 140 L1290 360 L1050 880 L810 360 Z" />
+            <path d="M810 360 H1290 M930 360 L1050 140 L1170 360 M930 360 L1050 880 L1170 360" stroke-opacity="0.7" />
+            <path d="M560 520 L660 610 L560 820 L460 610 Z M460 610 H660" stroke-opacity="0.5" />
+            <circle cx="1050" cy="520" r="430" stroke={palette.fg} stroke-opacity="0.08" stroke-width="1" />
+          </g>
+        )}
+      </svg>
+    )}
+  </div>
+  {label && !cover && <span class="cover-label">Cover artwork · imagery to follow</span>}
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    overflow: clip;
+    background: var(--p-bg);
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-xs);
+  }
+  .cover-inner {
+    position: absolute;
+    inset: -8% 0;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .cover-inner > :global(*) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover-label {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--p-fg);
+    opacity: 0.7;
+  }
+  :global(a:hover) > .cover .cover-inner,
+  :global(a:focus-visible) > .cover .cover-inner {
+    transform: scale(1.035);
+  }
+</style>

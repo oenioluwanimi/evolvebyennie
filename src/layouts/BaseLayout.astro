@@ -1,0 +1,168 @@
+---
+import '@fontsource-variable/space-grotesk/wght.css';
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@/styles/tokens.css';
+import '@/styles/themes.css';
+import '@/styles/base.css';
+import '@/styles/components.css';
+import '@/styles/art.css';
+import '@/styles/transition.css';
+import '@/styles/intro.css';
+
+import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import bodyFont from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import serifItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+
+import Seo, { type SeoProps } from '@/components/layout/Seo.astro';
+import SiteHeader from '@/components/navigation/SiteHeader.astro';
+import SiteFooter from '@/components/layout/SiteFooter.astro';
+import CommandPalette from '@/components/interactive/CommandPalette';
+import { site } from '@/config/site';
+import { organisationSchema, websiteSchema } from '@/lib/seo/schema';
+import { paletteEntries } from '@/lib/search';
+
+interface Props extends SeoProps {
+  /** Default page tone. The opening experience is dark unless the visitor chose otherwise. */
+  bodyClass?: string;
+  hideFooter?: boolean;
+}
+
+const { bodyClass, hideFooter = false, jsonLd = [], ...seo } = Astro.props;
+const schemas = [organisationSchema(), websiteSchema(), ...jsonLd];
+const entries = await paletteEntries();
+const ga4 = site.analytics.ga4Id;
+---
+<!doctype html>
+<html lang={site.lang} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#111113" />
+    <script is:inline>
+      (() => {
+        const d = document.documentElement;
+        let p = null;
+        try { p = localStorage.getItem('eve-theme'); } catch {}
+        const sys = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        const pref = p === 'light' || p === 'dark' || p === 'system' ? p : 'dark';
+        d.dataset.theme = pref === 'system' ? sys : pref;
+        d.dataset.themePref = pref;
+        d.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion-ok');
+        // Arriving from a page transition: cover before first paint; scripts/transition.ts reveals.
+        try {
+          const raw = sessionStorage.getItem('evolve-pt');
+          if (raw) {
+            sessionStorage.removeItem('evolve-pt');
+            const p = JSON.parse(raw);
+            if (Date.now() - p.t < 6000 && d.classList.contains('motion-ok') && typeof p.bg === 'string' && /^#[0-9a-f]{6}$/i.test(p.bg)) {
+              d.classList.add('pt-cover');
+              d.dataset.ptIn = p.v;
+              d.style.setProperty('--pt-bg', p.bg);
+              if (typeof p.img === 'string' && p.img.startsWith(location.origin + '/')) d.style.setProperty('--pt-img', 'url("' + p.img.replace(/["\\\n]/g, '') + '")');
+              else delete p.img;
+              window.__pt = p;
+            }
+          }
+        } catch {}
+        // Homepage opening film (scripts/home-intro.ts): first visit in a session, arriving directly.
+        try {
+          const nav = navigator;
+          const lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory < 3;
+          const saveData = Boolean(nav.connection && nav.connection.saveData);
+          if (location.pathname === '/' && d.classList.contains('motion-ok') && !d.classList.contains('pt-cover') && !lowMemory && !saveData && !sessionStorage.getItem('evolve-intro')) {
+            d.classList.add('intro');
+            // Input before the page's scripts have loaded still skips: the hero appears at once.
+            // Once the conductor (home-intro.ts) is running it handles input itself.
+            const early = (e) => {
+              if (window.__introConductor || !d.classList.contains('intro')) return;
+              if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
+              d.classList.remove('intro', 'intro-go');
+              d.classList.add('intro-done', 'intro-skip');
+              setTimeout(() => d.classList.remove('intro-skip'), 600);
+              try { sessionStorage.setItem('evolve-intro', '1'); } catch {}
+            };
+            ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, early, { capture: true, passive: true, once: false }));
+            // Failsafe: should scripts never run, the hero is shown regardless.
+            setTimeout(() => {
+              if (d.classList.contains('intro') && !d.classList.contains('intro-go')) {
+                d.classList.remove('intro');
+                d.classList.add('intro-done');
+              }
+            }, 5000);
+          }
+        } catch {}
+      })();
+    </script>
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifItalic} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <Seo {...seo} jsonLd={schemas} />
+    {ga4 && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`}></script>
+        <script is:inline define:vars={{ ga4 }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', ga4, { anonymize_ip: true });
+        </script>
+      </>
+    )}
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {!hideFooter && <SiteFooter />}
+
+    <div class="cursor" aria-hidden="true" data-state="default">
+      <div class="cursor-ring"><span class="cursor-drag" aria-hidden="true"><span>‹</span><span>›</span></span><span class="cursor-label"><span class="cursor-glyph"></span><span class="cursor-text"></span></span></div>
+      <div class="cursor-dot"></div>
+    </div>
+
+    <!-- Idle, with a deadline: a page that never goes idle (heavy animation) still gets search. -->
+    <CommandPalette client:idle={{ timeout: 1500 }} entries={entries} />
+
+    <script>
+      import '@/scripts/app';
+    </script>
+    <style is:global>
+      main:focus {
+        outline: none;
+      }
+      html.has-cursor,
+      html.has-cursor * {
+        cursor: none;
+      }
+      html.has-cursor :is(input, textarea, select, [contenteditable], iframe, .native-cursor, .native-cursor *) {
+        cursor: auto;
+      }
+      html.has-cursor :is(input[type='range'], input[type='checkbox'], input[type='radio']) {
+        cursor: pointer;
+      }
+      html.theme-transition::view-transition-old(root) {
+        animation: none;
+      }
+      html.theme-transition::view-transition-new(root) {
+        animation: theme-reveal 0.85s var(--ease-evolve) both;
+      }
+      @keyframes theme-reveal {
+        from { clip-path: circle(0 at var(--vt-x, 90%) var(--vt-y, 2rem)); }
+        to { clip-path: circle(150vmax at var(--vt-x, 90%) var(--vt-y, 2rem)); }
+      }
+      html.menu-open {
+        overflow: hidden;
+      }
+    </style>
+  </body>
+</html>

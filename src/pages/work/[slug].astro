@@ -1,0 +1,181 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import ProjectCover from '@/components/portfolio/ProjectCover.astro';
+import TyTechShowcase from '@/components/portfolio/showcase/TyTechShowcase.astro';
+import QuestCalmShowcase from '@/components/portfolio/showcase/QuestCalmShowcase.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { projectStatusLabel } from '@/lib/projects';
+import { getCategory, categoryHref } from '@/data/services';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+import type { ServiceCategory } from '@/types/catalogue';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects[(i + 1) % projects.length]! },
+  }));
+}
+
+const { project, next } = Astro.props as { project: CollectionEntry<'projects'>; next: CollectionEntry<'projects'> };
+const { Content } = await render(project);
+const d = project.data;
+const path = `/work/${project.id}`;
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Work', href: '/work' }, { name: d.title, href: path }];
+const services = d.services.map((s) => getCategory(s as ServiceCategory['id']));
+// Each project with real captures gets its own art-directed showcase.
+const showcases: Record<string, typeof TyTechShowcase | undefined> = { 'ty-tech': TyTechShowcase, 'quest-calm': QuestCalmShowcase };
+const Showcase = showcases[project.id];
+const host = d.liveUrl ? new URL(d.liveUrl).host : undefined;
+---
+<BaseLayout title={`${d.title} — ${d.projectType}`} description={d.seoDescription} jsonLd={[breadcrumbSchema(crumbs)]}>
+  <article class="cs" data-project={project.id} style={`--p-bg:${d.palette.bg};--p-fg:${d.palette.fg};--p-accent:${d.palette.accent}`}>
+    <header class="cs-hero" data-cursor-lens>
+      <canvas class="art-canvas cs-art" data-art={project.id === 'ty-tech' ? 'circuit' : project.id === 'quest-calm' ? 'breath' : 'field'} aria-hidden="true"></canvas>
+      <div class="container cs-hero-in">
+        <Breadcrumbs items={crumbs} />
+        <div class="cs-top">
+          <p class="status cs-status">{projectStatusLabel(d.status)}</p>
+          {d.liveUrl && (
+            <a class="btn cs-visit" href={d.liveUrl} target="_blank" rel="noopener noreferrer" data-magnetic="0.2">
+              Visit live website <Icon name="external" class="btn-arrow" /><span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+        <h1 class="cs-title t-mega"><span class="line-mask"><span class="cs-line">{d.title}</span></span></h1>
+        <div class="cs-intro">
+          <p class="t-lead">{d.summary}</p>
+          <dl class="cs-facts">
+            <div><dt>Client</dt><dd>{d.client}</dd></div>
+            <div><dt>Industry</dt><dd>{d.industry}</dd></div>
+            <div><dt>Project type</dt><dd>{d.projectType}</dd></div>
+            {d.year && <div><dt>Year</dt><dd>{d.year}</dd></div>}
+            <div><dt>Studio’s role</dt><dd>Design &amp; development</dd></div>
+            {d.liveUrl && <div><dt>Live site</dt><dd><a href={d.liveUrl} target="_blank" rel="noopener noreferrer" data-cursor="Visit">{host}<span class="visually-hidden"> (opens in a new tab)</span> <Icon name="external" /></a>{d.liveLabel && <span class="cs-live-note">{d.liveLabel}</span>}</dd></div>}
+          </dl>
+        </div>
+      </div>
+    </header>
+
+    {Showcase && d.liveUrl ? (
+      <Showcase url={d.liveUrl} />
+    ) : (
+      <div class="cs-cover container" data-reveal="clip">
+        <ProjectCover title={d.title} palette={d.palette} motif={d.motif} cover={d.cover} coverAlt={d.coverAlt} eager sizes="100vw" />
+      </div>
+    )}
+
+    {d.statusNote && (
+      <div class="container"><div class="notice cs-note"><p><strong>About this case study.</strong> {d.statusNote}</p></div></div>
+    )}
+
+    <section class="section cs-body" aria-label="Case study">
+      <div class="container grid">
+        <aside class="cs-aside">
+          <p class="eyebrow">Focus</p>
+          <ul role="list">{d.focus.map((f) => <li>{f}</li>)}</ul>
+        </aside>
+        <div class="prose cs-prose"><Content /></div>
+      </div>
+    </section>
+
+    {d.verifiedResults.length > 0 && (
+      <section class="section-tight tone-inverse" aria-labelledby="results-title">
+        <div class="container">
+          <h2 id="results-title" class="eyebrow">Verified results</h2>
+          <dl class="cs-results">{d.verifiedResults.map((r) => <div><dt>{r.label}</dt><dd class="num">{r.value}</dd></div>)}</dl>
+        </div>
+      </section>
+    )}
+
+    <section class="section-tight cs-services" aria-labelledby="cs-svc">
+      <div class="container">
+        <h2 id="cs-svc" class="eyebrow">Services involved</h2>
+        <ul role="list" class="cs-svc-list">
+          {services.map((s) => <li><a href={categoryHref(s)} class="link">{s.name} <Icon name="arrow" /></a></li>)}
+        </ul>
+      </div>
+    </section>
+
+    {next.id !== project.id && (
+      <a href={`/work/${next.id}`} class="cs-next" data-cursor="Next project">
+        <span class="container cs-next-inner">
+          <span class="eyebrow no-rule">Next project</span>
+          <span class="cs-next-title">{next.data.title}</span>
+        </span>
+      </a>
+    )}
+  </article>
+  <FinalCta title="Have a project" accent="like this?" />
+</BaseLayout>
+
+<style>
+  /* The opening takes the project's own palette, independent of the site theme. */
+  .cs-art {
+    z-index: 0;
+    opacity: 0.75;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+  }
+  .cs-hero-in {
+    position: relative;
+    z-index: 1;
+  }
+  .cs-hero {
+    position: relative;
+    overflow: clip;
+    --art-a: color-mix(in srgb, var(--p-fg) 34%, transparent);
+    --art-b: color-mix(in srgb, var(--p-fg) 50%, transparent);
+    --art-c: color-mix(in srgb, var(--p-fg) 10%, transparent);
+    --art-accent: var(--p-accent);
+    --art-hot: var(--p-fg);
+    color-scheme: dark;
+    --fg: var(--p-fg);
+    --fg-2: color-mix(in srgb, var(--p-fg) 74%, transparent);
+    --fg-3: color-mix(in srgb, var(--p-fg) 55%, transparent);
+    --line: color-mix(in srgb, var(--p-fg) 14%, transparent);
+    --line-strong: color-mix(in srgb, var(--p-fg) 30%, transparent);
+    --accent: var(--p-accent);
+    background: radial-gradient(60% 60% at 85% 10%, color-mix(in srgb, var(--p-accent) 16%, transparent), transparent 70%), var(--p-bg);
+    color: var(--p-fg);
+    padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 6rem));
+    padding-bottom: var(--space-l);
+  }
+  .cs-top { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
+  .cs-visit { background: var(--p-fg); color: var(--p-bg); --btn-hover-bg: var(--p-accent); }
+  .cs-live-note { display: block; font-family: var(--font-body); font-size: var(--fs-small); color: var(--fg-3); }
+  .cs-title { margin-top: 1rem; font-size: clamp(3.5rem, 13vw, 14rem); }
+  .cs-line { display: block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cs-line { animation: cs-rise 1.2s var(--ease-out) both; }
+  }
+  @keyframes cs-rise { from { transform: translateY(105%); } }
+  .cs-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--gutter); margin-top: var(--space-l); align-items: start; }
+  .cs-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--gutter); margin: 0; }
+  .cs-facts div { padding: 0.75rem 0; border-top: 1px solid var(--line); }
+  .cs-facts dt { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-3); }
+  .cs-facts dd { margin: 0.2rem 0 0; font-family: var(--font-display); }
+  .cs-cover { margin-top: var(--space-xl); }
+  .cs-cover :global(.cover) { aspect-ratio: 21 / 10; }
+  .cs-note { margin-top: 1.5rem; }
+  .cs-aside { grid-column: 1 / 4; position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
+  .cs-aside ul { margin-top: 1rem; display: grid; gap: 0.5rem; font-family: var(--font-display); }
+  .cs-aside li::before { content: ''; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.6rem; background: var(--p-accent); border-radius: 50%; }
+  .cs-prose { grid-column: 5 / -1; font-size: 1.08rem; }
+  .cs-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gutter); margin-top: 1.5rem; }
+  .cs-results dd { margin: 0; font-size: var(--fs-h2); }
+  .cs-svc-list { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+  .cs-next { display: block; text-decoration: none; padding-block: var(--space-2xl); background: var(--p-bg); color: var(--p-fg); }
+  .cs-next-inner { display: grid; gap: 1rem; }
+  .cs-next .eyebrow { color: var(--p-fg); opacity: 0.75; }
+  .cs-next-title { font-family: var(--font-display); font-size: clamp(3rem, 10vw, 10rem); letter-spacing: -0.06em; line-height: 0.9; transition: transform 0.8s var(--ease-evolve); }
+  .cs-next:hover .cs-next-title { transform: translateX(2rem); }
+  @media (max-width: 860px) {
+    .cs-intro { grid-template-columns: 1fr; }
+    .cs-aside, .cs-prose { grid-column: 1 / -1; }
+    .cs-aside { position: static; margin-bottom: 2rem; }
+    .cs-cover :global(.cover) { aspect-ratio: 4 / 3; }
+  }
+</style>

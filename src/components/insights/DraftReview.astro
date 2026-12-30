@@ -1,0 +1,51 @@
+---
+/**
+ * Local review marker. Drafts are an internal status, never part of the editorial design: this
+ * small floating note appears only on the local development server, outside the page layout, so
+ * the owner can tell which pieces await approval. Production builds render nothing (and leave
+ * drafts out entirely; see lib/journal.ts).
+ */
+interface Props {
+  /** How many drafts the page shows. */
+  count: number;
+  /** Singular wording, for an article page. */
+  single?: boolean;
+}
+const { count, single = false } = Astro.props;
+const show = import.meta.env.DEV && count > 0;
+---
+{show && (
+  <aside class="draft-review" aria-label="Local review status">
+    <span class="dr-dot" aria-hidden="true"></span>
+    {single ? 'Local review · this article is a draft awaiting approval' : `Local review · ${count} ${count === 1 ? 'draft awaits' : 'drafts await'} approval`}
+  </aside>
+)}
+
+<style>
+  .draft-review {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    background: #111113;
+    color: #f5f1e8;
+    border: 1px dashed rgb(245 241 232 / 0.5);
+    font: 500 0.72rem/1.2 var(--font-display, sans-serif);
+    letter-spacing: 0.02em;
+    pointer-events: none;
+  }
+  .dr-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #d6b4be;
+  }
+  @media print {
+    .draft-review { display: none; }
+  }
+</style>

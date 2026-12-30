@@ -1,0 +1,118 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { getCategory, categoryHref } from '@/data/services';
+import { startingPrice } from '@/lib/pricing/display';
+import { pricingDisclaimer } from '@/config/commerce';
+import type { ServiceCategory } from '@/types/catalogue';
+
+const once: ServiceCategory['id'][] = ['websites', 'branding', 'strategy', 'systems'];
+const monthly: ServiceCategory['id'][] = ['care', 'seo', 'social', 'email'];
+const row = (id: ServiceCategory['id'], billing: 'once' | 'monthly') => ({ c: getCategory(id), price: startingPrice(id, billing) });
+---
+<section class="section pricing-intro tone-signature" aria-labelledby="pricing-intro-title">
+  <div class="pi-glow" aria-hidden="true"></div>
+  <div class="container grid">
+    <div class="pi-head">
+      <p class="eyebrow" data-reveal><span class="idx">(06)</span>Pricing</p>
+      <h2 id="pricing-intro-title" class="t-h1" data-reveal="lines">Clear prices. <span class="tone-2">No mystery.</span></h2>
+      <p class="t-lead" data-reveal>Starting prices are published for every service. Build your own estimate in the configurator — one-time and monthly costs shown separately, in naira or for international clients.</p>
+      <div class="pi-ctas" data-reveal>
+        <a href="/pricing#configurator" class="btn" data-magnetic="0.25">Open the configurator <Icon name="arrow" class="btn-arrow" /></a>
+        <a href="/pricing" class="link link-underlined">See all prices</a>
+      </div>
+    </div>
+    <div class="pi-tables" data-reveal="stagger">
+      <div class="pi-table">
+        <h3 class="pi-h">One-time projects</h3>
+        <ul role="list">
+          {once.map((id) => { const r = row(id, 'once'); return r.price && (
+            <li><a href={categoryHref(r.c)}><span>{r.c.shortName}</span><span class="num">from {r.price}</span></a></li>
+          ); })}
+        </ul>
+      </div>
+      <div class="pi-table">
+        <h3 class="pi-h">Monthly services</h3>
+        <ul role="list">
+          {monthly.map((id) => { const r = row(id, 'monthly'); return r.price && (
+            <li><a href={categoryHref(r.c)}><span>{r.c.shortName}</span><span class="num">from {r.price}<small> / month</small></span></a></li>
+          ); })}
+        </ul>
+      </div>
+      <p class="pi-fine">{pricingDisclaimer}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing-intro {
+    overflow: clip;
+  }
+  .pi-glow {
+    position: absolute;
+    inset: -20% -10% auto auto;
+    width: 70vw;
+    height: 70vw;
+    background: radial-gradient(closest-side, rgb(214 180 190 / 0.28), transparent);
+    pointer-events: none;
+  }
+  .pi-head {
+    grid-column: 1 / 7;
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+  .pi-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .pi-tables {
+    grid-column: 8 / -1;
+    display: grid;
+    gap: 2.5rem;
+    align-content: end;
+  }
+  .pi-h {
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--fg-2);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .pi-table a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+    letter-spacing: -0.02em;
+    transition: padding var(--dur-base) var(--ease-out);
+  }
+  .pi-table a:hover {
+    padding-left: 0.5rem;
+  }
+  .pi-table small {
+    font-size: 0.7em;
+    color: var(--fg-2);
+  }
+  .pi-fine {
+    font-size: 0.8rem;
+    color: var(--fg-3);
+  }
+  @media (max-width: 960px) {
+    .pi-head,
+    .pi-tables {
+      grid-column: 1 / -1;
+    }
+    .pi-tables {
+      margin-top: var(--space-xl);
+    }
+  }
+</style>

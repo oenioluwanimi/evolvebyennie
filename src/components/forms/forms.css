@@ -1,0 +1,158 @@
+.ef {
+  position: relative;
+}
+.ef-form {
+  display: grid;
+  gap: 1.75rem;
+}
+.ef-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem var(--gutter);
+}
+@media (max-width: 640px) {
+  .ef-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.ef-services {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+.ef-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ef-chip {
+  position: relative;
+  cursor: pointer;
+}
+.ef-chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.ef-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.ef-chip input:checked + span {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+.ef-chip input:checked + span::before {
+  content: '✓';
+  margin-right: 0.45rem;
+}
+.ef-chip input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.ef-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.ef-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ef-spin 0.7s linear infinite;
+}
+@keyframes ef-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ef-done {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  outline: none;
+}
+.ef-done-title {
+  font-size: var(--fs-h3);
+  letter-spacing: -0.03em;
+}
+.ef-done-title .serif {
+  color: var(--accent);
+}
+.ef-done p {
+  color: var(--fg-2);
+  max-width: 56ch;
+}
+.ef-done strong {
+  color: var(--fg);
+  font-family: var(--font-display);
+}
+
+/* ───────────────────────────────────────────────────────────
+   Glass conversation. The form sits on a pane of liquid glass over a slow light;
+   the field in focus lifts forward on a spring and its label brightens, so the form
+   reads as one question at a time. Visual only — validation and sending are unchanged.
+   ─────────────────────────────────────────────────────────── */
+.form-section {
+  position: relative;
+  isolation: isolate;
+}
+.form-section::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(30rem 24rem at 18% 18%, color-mix(in srgb, var(--c-oxblood) 40%, transparent), transparent 70%),
+    radial-gradient(26rem 22rem at 58% 60%, color-mix(in srgb, var(--c-rose) 22%, transparent), transparent 70%);
+}
+.form-section .fs-form {
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    var(--glass-shadow);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+}
+.ef .field {
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.4s;
+}
+.ef .field-label {
+  transition: color 0.3s;
+}
+.ef .field:focus-within {
+  transform: translateX(6px);
+}
+.ef .field:focus-within .field-label {
+  color: var(--accent);
+}
+@media (hover: hover) {
+  .ef-form:focus-within .field:not(:focus-within) {
+    opacity: 0.72;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ef .field:focus-within {
+    transform: none;
+  }
+}

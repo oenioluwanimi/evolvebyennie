@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import WorkIndex from '@/components/portfolio/WorkIndex.astro';
+import WorkReel from '@/components/portfolio/WorkReel.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Work', href: '/work' }];
+---
+<BaseLayout title="Work — Selected Projects" description="Selected website, branding and digital experience projects by Evolve by Ennie — a technology and musical-instrument storefront and a counselling practice, both live." jsonLd={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="Selected work." lede="Two live websites, each with its own case study. Status is always shown, and outcomes appear only once they are verified by the client." crumbs={crumbs} size="h1" scene="work" />
+
+  <WorkReel projects={projects} />
+
+  <section class="section-tight wi-index" aria-labelledby="index-title">
+    <div class="container">
+      <h2 id="index-title" class="eyebrow wi-head">The index</h2>
+      <WorkIndex projects={projects} headingLevel="h2" />
+      <p class="t-subtle t-small wi-note">Previews are captures of the live websites; each case study links to the real thing.</p>
+    </div>
+  </section>
+
+  <FinalCta title="Your project" accent="could be next." />
+</BaseLayout>
+
+<style>
+  .wi-note { margin-top: 1.25rem; }
+  :global(.page-hero[data-hero-scene='work']) { padding-bottom: 2.5rem; }
+  :global(.page-hero[data-hero-scene='work'] .ph-foot) { margin-top: 1.75rem; }
+  :global(.reel) { padding-top: 2.5rem !important; }
+  .wi-head { margin-bottom: 1.5rem; }
+  .wi-index { padding-top: var(--space-xl); }
+</style>

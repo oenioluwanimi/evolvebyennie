@@ -1,0 +1,80 @@
+---
+/**
+ * Founder photography slot. Reads from site.founder in src/config/site.ts.
+ * Until real photography is supplied, renders abstract brand artwork —
+ * never a photograph of another person.
+ */
+import { site } from '@/config/site';
+interface Props {
+  variant?: 'portrait' | 'landscape' | 'monochrome';
+  class?: string;
+  eager?: boolean;
+}
+const { variant = 'portrait', class: className, eager = false } = Astro.props;
+const photo =
+  variant === 'landscape' ? site.founder.portraitLandscape ?? site.founder.portrait :
+  variant === 'monochrome' ? site.founder.portraitMonochrome ?? site.founder.portrait :
+  site.founder.portrait;
+---
+<figure class:list={['founder-portrait', `fp-${variant}`, className]}>
+  {photo ? (
+    <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading={eager ? 'eager' : 'lazy'} decoding="async" class:list={[{ mono: variant === 'monochrome' }]} />
+  ) : (
+    <div class="fp-art" role="img" aria-label="Abstract brand artwork — founder portrait to follow">
+      <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="fp-g" cx="62%" cy="38%" r="70%">
+            <stop offset="0" stop-color="#D6B4BE" stop-opacity=".9" />
+            <stop offset=".45" stop-color="#651D32" stop-opacity=".85" />
+            <stop offset="1" stop-color="#111113" />
+          </radialGradient>
+          <linearGradient id="fp-s" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#F5F1E8" />
+            <stop offset=".5" stop-color="#C6C9CF" />
+            <stop offset="1" stop-color="#D6B4BE" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="500" fill="url(#fp-g)" />
+        <g fill="none" stroke="#F5F1E8" stroke-opacity=".14">
+          {Array.from({ length: 9 }, (_, i) => <circle cx="250" cy="200" r={40 + i * 34} />)}
+        </g>
+        <path transform="translate(70 120) scale(4.2)" d="M13.5 33.5H50.5C50.5 21.8 42.3 13.5 31.9 13.5C20.9 13.5 13.5 22 13.5 32.3C13.5 42.9 21.2 50.5 32 50.5C39.2 50.5 44.2 47.4 47.4 42.6" fill="none" stroke="url(#fp-s)" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+      <span class="fp-note">Portrait session forthcoming</span>
+    </div>
+  )}
+  <slot />
+</figure>
+
+<style>
+  .founder-portrait {
+    position: relative;
+    overflow: clip;
+    background: var(--c-obsidian);
+    border-radius: var(--radius-xs);
+  }
+  .fp-portrait { aspect-ratio: 4 / 5; }
+  .fp-landscape { aspect-ratio: 3 / 2; }
+  .fp-monochrome { aspect-ratio: 4 / 5; }
+  .founder-portrait img,
+  .fp-art,
+  .fp-art svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  img.mono,
+  .fp-monochrome .fp-art svg {
+    filter: grayscale(1) contrast(1.05);
+  }
+  .fp-note {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(245 241 232 / 0.75);
+  }
+</style>

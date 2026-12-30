@@ -1,0 +1,96 @@
+/* ───────────────────────────────────────────────────────────
+   Evolve by Ennie — design tokens
+   Raw palette → semantic tokens (themes.css) → components.
+   ─────────────────────────────────────────────────────────── */
+:root {
+  /* Core palette */
+  --c-obsidian: #111113;
+  --c-obsidian-950: #0a0a0c;
+  --c-obsidian-850: #17171a;
+  --c-obsidian-800: #1d1d21;
+  --c-obsidian-700: #27272c;
+  --c-obsidian-600: #35353b;
+
+  --c-ivory: #f5f1e8;
+  --c-ivory-150: #efe9dd;
+  --c-ivory-200: #e8e1d2;
+  --c-ivory-300: #dbd2bf;
+  --c-ivory-500: #a9a191;
+
+  --c-oxblood: #651d32;
+  --c-oxblood-950: #2a0b15;
+  --c-oxblood-800: #4b1525;
+  --c-oxblood-600: #7c2741;
+  --c-oxblood-400: #a24563;
+
+  --c-rose: #d6b4be;
+  --c-rose-200: #ead6dc;
+  --c-rose-600: #b48896;
+
+  --c-silver: #c6c9cf;
+  --c-silver-400: #a3a7af;
+  --c-silver-700: #5d6168;
+
+  /* Typography */
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', 'Times New Roman', Georgia, serif;
+  --font-body: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --fs-mega: clamp(4.25rem, 16.5vw, 19rem);
+  --fs-display: clamp(3rem, 9vw, 9.5rem);
+  --fs-h1: clamp(2.75rem, 6.6vw, 6.75rem);
+  --fs-h2: clamp(2.1rem, 4.6vw, 4.75rem);
+  --fs-h3: clamp(1.45rem, 2.3vw, 2.15rem);
+  --fs-h4: clamp(1.15rem, 1.4vw, 1.35rem);
+  --fs-lead: clamp(1.15rem, 0.95rem + 0.75vw, 1.5rem);
+  --fs-body: clamp(1rem, 0.96rem + 0.16vw, 1.0875rem);
+  --fs-small: 0.875rem;
+  --fs-micro: 0.75rem;
+
+  --lh-tight: 0.92;
+  --lh-snug: 1.12;
+  --lh-body: 1.65;
+
+  --tracking-display: -0.045em;
+  --tracking-tight: -0.025em;
+  --tracking-label: 0.14em;
+
+  /* Space & layout */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: clamp(2rem, 3vw, 3rem);
+  --space-xl: clamp(3rem, 5vw, 5rem);
+  --space-2xl: clamp(4.5rem, 9vw, 9rem);
+  --space-3xl: clamp(6rem, 14vw, 14rem);
+
+  --margin: clamp(1.15rem, 4.2vw, 4.5rem);
+  --gutter: clamp(1rem, 2vw, 2rem);
+  --max: 1680px;
+  --measure: 62ch;
+  --header-h: 4.25rem;
+
+  /* Shape — deliberately restrained */
+  --radius-xs: 2px;
+  --radius-s: 4px;
+  --radius-m: 10px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-evolve: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-fast: 180ms;
+  --dur-base: 420ms;
+  --dur-slow: 900ms;
+
+  /* Layers */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 50;
+  --z-menu: 60;
+  --z-overlay: 80;
+  --z-cursor: 100;
+}

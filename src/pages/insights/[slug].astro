@@ -1,0 +1,176 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import InsightsList from '@/components/sections/InsightsList.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Monogram from '@/components/brand/Monogram.astro';
+import ArticleCover from '@/components/insights/ArticleCover.astro';
+import DraftReview from '@/components/insights/DraftReview.astro';
+import { getCategory, categoryHref } from '@/data/services';
+import { readingTime, formatDate } from '@/lib/content';
+import { absoluteUrl, articleSchema, breadcrumbSchema } from '@/lib/seo/schema';
+import { startingPrice } from '@/lib/pricing/display';
+import { getArticles, isDraft, journal } from '@/lib/journal';
+
+export async function getStaticPaths() {
+  const posts = await getArticles();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props as { post: CollectionEntry<'insights'> };
+const { Content, headings } = await render(post);
+const d = post.data;
+const path = `/insights/${post.id}`;
+const toc = headings.filter((h) => h.depth === 2);
+const service = getCategory(d.service);
+const price = startingPrice(d.service, 'once') ?? startingPrice(d.service, 'monthly');
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Journal', href: '/insights' }, { name: d.title, href: path }];
+const draft = isDraft(post);
+const url = encodeURIComponent(absoluteUrl(path));
+const text = encodeURIComponent(d.title);
+---
+<BaseLayout title={d.seoTitle ?? d.title} description={d.seoDescription ?? d.description} type="article" publishedTime={d.published} modifiedTime={d.updated} section={d.category} noindex={draft} jsonLd={[breadcrumbSchema(crumbs), articleSchema({ title: d.title, description: d.seoDescription ?? d.description, path, published: d.published, updated: d.updated, author: d.author, section: d.category, citations: d.sources.map((s) => s.url) })]}>
+  <DraftReview count={draft ? 1 : 0} single />
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
+  <article class="art">
+    <header class="art-head container">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow art-cat">{journal.name} · {d.category}</p>
+      <h1 class="art-title"><span class="visually-hidden">{d.title}</span><span aria-hidden="true">{d.title.split(' ').map((w, i) => <><span class="aw" style={`--i:${i}`}>{w}</span>{' '}</>)}</span></h1>
+      <p class="t-lead art-lede">{d.description}</p>
+      <div class="art-meta">
+        <Monogram size={36} />
+        <div>
+          <p class="art-author">{d.author}</p>
+          <p class="t-subtle t-small">
+            <time datetime={d.published.toISOString()}>{formatDate(d.published)}</time>
+            {d.updated && <>{' · '}Updated <time datetime={d.updated.toISOString()}>{formatDate(d.updated)}</time></>}
+            {' · '}{readingTime(post.body ?? '')} min read
+            {d.eventDate && <>{' · '}On the development of <time datetime={d.eventDate.toISOString()}>{formatDate(d.eventDate)}</time></>}
+          </p>
+        </div>
+      </div>
+    </header>
+    <div class="container art-cover-wrap"><ArticleCover slug={post.id} category={d.topic ?? d.category} cover={d.cover} alt={d.coverAlt} title={d.title} variant="band" class="art-cover" /></div>
+
+    <div class="container grid art-grid">
+      <aside class="art-aside">
+        {toc.length > 2 && (
+          <nav aria-label="On this page" class="toc">
+            <p class="eyebrow no-rule">On this page</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+        <div class="share">
+          <p class="eyebrow no-rule">Share</p>
+          <ul role="list">
+            <li><a href={`https://www.linkedin.com/sharing/share-offsite/?url=${url}`} target="_blank" rel="noopener">LinkedIn <Icon name="arrow-up-right" /></a></li>
+            <li><a href={`https://x.com/intent/post?url=${url}&text=${text}`} target="_blank" rel="noopener">X <Icon name="arrow-up-right" /></a></li>
+            <li><a href={`https://wa.me/?text=${text}%20${url}`} target="_blank" rel="noopener">WhatsApp <Icon name="arrow-up-right" /></a></li>
+            <li><button type="button" data-copy-link><span data-copy-status>Copy link</span></button></li>
+          </ul>
+        </div>
+      </aside>
+      <div class="art-body" data-article>
+        <div class="prose">
+        <Content />
+        {d.sources.length > 0 && (
+          <section class="sources" aria-labelledby="sources-h">
+            <h2 id="sources-h">Sources</h2>
+            <ol>{d.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener">{s.label}</a>{(s.publisher || s.date) && <span class="src-meta"> · {[s.publisher, s.date].filter(Boolean).join(', ')}</span>}</li>)}</ol>
+          </section>
+        )}
+        </div>
+        <aside class="art-cta" aria-label="Related service">
+          <p class="eyebrow no-rule">Related service</p>
+          <p class="art-cta-title">{service.name}</p>
+          <p>{service.intro}</p>
+          <div class="art-cta-row">
+            <a href={categoryHref(service)} class="btn btn-signature">Explore {service.shortName.toLowerCase()} {price && <>· from {price}</>}</a>
+            <a href="/website-review" class="link link-underlined">Free website review</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+  <InsightsList limit={3} exclude={post.id} index="+" title="Keep reading," tone="tone-inverse" />
+</BaseLayout>
+
+<style>
+  .progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: calc(var(--z-header) + 1); }
+  .progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  .art-head { padding-top: calc(var(--header-h) + clamp(3rem, 7vw, 6rem)); padding-bottom: var(--space-l); display: grid; gap: 1.25rem; }
+  .art-cat { margin-top: 1.5rem; }
+  .art-title { font-family: var(--font-serif); font-weight: 400; font-size: clamp(2.6rem, 6.4vw, 6.25rem); line-height: 1; letter-spacing: -0.02em; max-width: 20ch; }
+  .art-lede { max-width: 54ch; }
+  .art-cover-wrap { margin-bottom: var(--space-xl); }
+  .art-cover-wrap :global(.art-cover) { aspect-ratio: 21 / 8; }
+  .aw { display: inline-block; }
+  /* Reading comfort: generous measure and leading; a quiet drop cap opens the piece. */
+  .art-body :global(.prose > p:first-of-type::first-letter) { float: left; font-family: var(--font-serif); font-size: 4.2em; line-height: 0.82; padding: 0.06em 0.12em 0 0; color: var(--accent); }
+  .art-body :global(.prose) { line-height: 1.72; }
+  @media (prefers-reduced-motion: no-preference) {
+    .aw { animation: aw-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(0.1s + var(--i) * 45ms) both; }
+    :global(html.pt-cover) .aw { animation-play-state: paused; }
+    .art-cover-wrap { animation: aw-cover 1.2s var(--ease-out) 0.35s both; }
+    @supports (animation-timeline: view()) {
+      .art-body :global(.prose h2) { animation: aw-h linear both; animation-timeline: view(); animation-range: entry 0% cover 20%; }
+    }
+  }
+  @keyframes aw-in { from { opacity: 0; transform: translateY(0.5em); filter: blur(6px); } }
+  @keyframes aw-cover { from { clip-path: inset(0 0 100% 0 round 10px); } to { clip-path: inset(0 0 0 0 round 10px); } }
+  @keyframes aw-h { from { opacity: 0.2; transform: translateX(-16px); } }
+  .art-meta { display: flex; gap: 0.9rem; align-items: center; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .art-meta :global(.monogram) { color: var(--fg); }
+  .art-author { font-family: var(--font-display); font-weight: 500; }
+  .art-grid { padding-bottom: var(--space-2xl); }
+  .art-aside { grid-column: 1 / 4; position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; display: grid; gap: 2rem; }
+  .toc ol { margin-top: 0.75rem; padding: 0; list-style: none; display: grid; gap: 0.15rem; border-left: 1px solid var(--line); }
+  .toc a { display: block; padding: 0.3rem 0 0.3rem 0.9rem; font-size: 0.88rem; color: var(--fg-2); text-decoration: none; margin-left: -1px; border-left: 2px solid transparent; }
+  .toc a:hover, .toc a[aria-current='true'] { color: var(--fg); border-left-color: var(--accent); }
+  .share ul { margin-top: 0.75rem; display: grid; gap: 0.35rem; }
+  .share a, .share button { display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.88rem; color: var(--fg-2); text-decoration: none; padding: 0.2rem 0; }
+  .share a:hover, .share button:hover { color: var(--fg); }
+  .art-body { grid-column: 4 / 11; font-size: 1.1rem; }
+  .art-body :global(h2) { scroll-margin-top: calc(var(--header-h) + 2rem); }
+  .sources { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 0.92rem; }
+  .sources h2 { font-size: var(--fs-h4); margin-top: 0; }
+  .sources li { margin-bottom: 0.4rem; }
+  .src-meta { color: var(--fg-2); }
+  .art-cta { margin-top: 3.5rem; padding: clamp(1.5rem, 3vw, 2.5rem); background: var(--signature); color: var(--c-ivory); border-radius: var(--radius-s); display: grid; gap: 0.75rem; }
+  .art-cta .eyebrow { color: rgb(245 241 232 / 0.8); }
+  .art-cta p { color: rgb(245 241 232 / 0.85); }
+  .art-cta-title { font-family: var(--font-display); font-size: var(--fs-h3); letter-spacing: -0.03em; color: var(--c-ivory) !important; }
+  .art-cta-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 0.5rem; }
+  .art-cta .btn-signature { --signature: var(--c-ivory); --on-signature: var(--c-oxblood); --signature-strong: var(--c-rose); }
+  .art-cta .link { color: var(--c-ivory); }
+  @media (max-width: 1100px) { .art-body { grid-column: 4 / -1; } }
+  @media (max-width: 860px) {
+    .art-aside, .art-body { grid-column: 1 / -1; }
+    .art-aside { position: static; margin-bottom: 2rem; }
+    .toc { display: none; }
+    .share ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const article = document.querySelector<HTMLElement>('[data-article]');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
+  const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean) as HTMLElement[];
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (bar && article) {
+      const r = article.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+      bar.style.transform = `scaleX(${p})`;
+    }
+    let current = -1;
+    heads.forEach((h, i) => { if (h.getBoundingClientRect().top < window.innerHeight * 0.3) current = i; });
+    links.forEach((a, i) => a.setAttribute('aria-current', String(i === current)));
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+  document.querySelector<HTMLButtonElement>('[data-copy-link]')?.setAttribute('data-copy', window.location.href);
+</script>

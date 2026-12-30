@@ -1,0 +1,126 @@
+/* ───────────────────────────────────────────────────────────
+   Page transition overlay (see scripts/transition.ts).
+   ─────────────────────────────────────────────────────────── */
+
+/* Painted before the arriving page so it is never seen uncovered; it hides itself if the
+   script that reveals the page fails for any reason. */
+html.pt-cover:not(.pt-live)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  background: var(--pt-bg, #111113) var(--pt-img, none) center / cover no-repeat;
+  animation: pt-failsafe 0.3s ease 2.4s forwards;
+}
+@keyframes pt-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html.pt-leaving {
+  cursor: progress;
+}
+
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.pt > div,
+.pt > svg {
+  position: absolute;
+}
+.ptx-fill {
+  inset: 0;
+}
+.ptx-centre {
+  display: grid;
+  place-items: center;
+}
+.ptx-e {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(6rem, 16vw, 14rem);
+  line-height: 1;
+  letter-spacing: -0.06em;
+  will-change: transform;
+}
+.ptx-streak {
+  left: 0;
+  width: 70%;
+  height: 1px;
+  opacity: 0.8;
+}
+.ptx-rule {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform-origin: top;
+}
+.ptx-col {
+  top: 0;
+  bottom: 0;
+}
+.ptx-pic {
+  inset: 0;
+  background-size: cover;
+  background-position: center top;
+}
+.ptx-glass {
+  inset: 0;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(198 201 207 / 0.35) 45%, rgb(214 180 190 / 0.3));
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
+}
+.ptx-svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ptx-svg path {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+}
+.ptx-bar {
+  left: 0;
+  right: 0;
+  height: 50.5%;
+}
+.ptx-bar-top {
+  top: 0;
+}
+.ptx-bar-bot {
+  bottom: 0;
+}
+.ptx-seam {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  z-index: 2;
+}
+.ptx-signal {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+.ptx-row {
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(3rem, 12vh, 8rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}

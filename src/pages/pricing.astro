@@ -1,0 +1,224 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import Configurator from '@/components/pricing/Configurator';
+import Faq from '@/components/ui/Faq.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { categories, categoryHref } from '@/data/services';
+import { bundles } from '@/data/catalogue';
+import { startingPrice, priceLabel } from '@/lib/pricing/display';
+import { paymentTerms, exclusions, pricingDisclaimer, outcomeDisclaimer } from '@/config/commerce';
+import { generalFaqs } from '@/data/studio';
+import { site } from '@/config/site';
+import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
+
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Pricing', href: '/pricing' }];
+const faqs = generalFaqs.filter((f) => /price|payment|include|guarantee|international/i.test(f.q));
+---
+<BaseLayout
+  title="Pricing & Project Configurator"
+  description="Transparent starting prices for websites, branding, SEO, social media, email, automation and website care in Nigeria — plus an interactive configurator to estimate your project."
+  jsonLd={[breadcrumbSchema(crumbs), faqSchema(faqs)]}
+>
+  <PageHero title="Transparent from" accent="the first click." lede="Every service carries a published starting price. Build an estimate below — one-time and monthly costs are kept separate, and nothing a package already covers is charged twice." crumbs={crumbs} art="prism" tone="silver" scene="pricing">
+    <a href="#configurator" class="btn btn-signature" data-magnetic="0.25">Start configuring <Icon name="arrow-down" class="btn-arrow" /></a>
+  </PageHero>
+
+  <section id="configurator" class="section cfg-section tone-silver" aria-labelledby="cfg-title">
+    <div class="container">
+      <div class="cfg-head">
+        <p class="eyebrow"><span class="idx">(01)</span>Project configurator</p>
+        <h2 id="cfg-title" class="t-h3">Shape your project, <span class="tone-2">see it priced.</span></h2>
+        <p class="t-subtle t-small">{pricingDisclaimer}</p>
+      </div>
+      <Configurator client:load responseTime={site.contact.responseTime} />
+      <noscript><p class="notice">The configurator needs JavaScript. Every price is also listed on the individual service pages, or you can <a href="/start-a-project">send us an enquiry</a>.</p></noscript>
+    </div>
+  </section>
+
+  <section class="section tone-inverse" aria-labelledby="index-title">
+    <div class="container grid">
+      <div class="ix-head">
+        <p class="eyebrow" data-reveal><span class="idx">(02)</span>Price index</p>
+        <h2 id="index-title" class="t-h2" data-reveal="lines">Every service, <span class="tone-2">at a glance.</span></h2>
+        <p class="t-muted" data-reveal>Each service page lists its packages, add-ons and inclusions in full.</p>
+      </div>
+      <ul role="list" class="ix-list">
+        {categories.map((c) => (
+          <li data-reveal>
+            <a href={categoryHref(c)} class="ix-row">
+              <span class="ix-idx">{c.index}</span>
+              <span class="ix-name">{c.name}</span>
+              <span class="ix-p num">{startingPrice(c.id, 'once') ? `from ${startingPrice(c.id, 'once')}` : ''}</span>
+              <span class="ix-p num">{startingPrice(c.id, 'monthly') ? `from ${startingPrice(c.id, 'monthly')} / mo` : ''}</span>
+              <Icon name="arrow" />
+            </a>
+          </li>
+        ))}
+        {bundles.map((b) => (
+          <li data-reveal>
+            <a href={`/solutions#${b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} class="ix-row">
+              <span class="ix-idx">◦</span>
+              <span class="ix-name">{b.name}</span>
+              <span class="ix-p num">{b.billing === 'once' ? priceLabel(b) : ''}</span>
+              <span class="ix-p num">{b.billing === 'monthly' ? `${priceLabel(b)} / mo` : ''}</span>
+              <Icon name="arrow" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="terms-title">
+    <div class="container grid">
+      <div class="ix-head">
+        <p class="eyebrow" data-reveal><span class="idx">(03)</span>How payment works</p>
+        <h2 id="terms-title" class="t-h2" data-reveal="lines">Fair terms, <span class="tone-2">stated plainly.</span></h2>
+        <p class="t-muted" data-reveal>{outcomeDisclaimer}</p>
+      </div>
+      <div class="terms">
+        <dl class="terms-list" data-reveal="stagger">
+          {paymentTerms.map((t) => (
+            <div>
+              <dt>{t.title}</dt>
+              <dd>{t.detail}</dd>
+              {t.split && t.split.length > 1 && (
+                <dd class="split" aria-hidden="true">{t.split.map((p) => <span style={`flex:${p}`}>{p}%</span>)}</dd>
+              )}
+            </div>
+          ))}
+        </dl>
+        <div class="notice excl" data-reveal>
+          <div>
+            <p><strong>Not included in our prices</strong></p>
+            <ul>{exclusions.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Faq faqs={faqs} index="04" />
+</BaseLayout>
+
+<style>
+  .cfg-section {
+    padding-top: var(--space-xl);
+  }
+  .cfg-head {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: var(--space-l);
+    padding-bottom: var(--space-m);
+    border-bottom: 1px solid var(--line);
+  }
+  .ix-head {
+    grid-column: 1 / 5;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .ix-list,
+  .terms {
+    grid-column: 6 / -1;
+  }
+  .ix-list {
+    border-top: 1px solid var(--line-strong);
+  }
+  .ix-row {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 10rem 11rem 1.2rem;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .ix-idx {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+  }
+  .ix-name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+  .ix-p {
+    text-align: right;
+    font-size: 0.92rem;
+    color: var(--fg-2);
+  }
+  .ix-row:hover .ix-name {
+    color: var(--accent);
+  }
+  .terms {
+    display: grid;
+    gap: 2rem;
+  }
+  .terms-list {
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .terms-list > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 0.5rem var(--gutter);
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .terms-list dt {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  .terms-list dd {
+    margin: 0;
+    color: var(--fg-2);
+  }
+  .split {
+    grid-column: 2;
+    display: flex;
+    gap: 3px;
+  }
+  .split span {
+    padding: 0.3rem 0.5rem;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    color: var(--fg);
+  }
+  .excl ul {
+    margin-top: 0.5rem;
+    padding-left: 1.1rem;
+    columns: 2 12rem;
+  }
+  @media (max-width: 960px) {
+    .ix-head,
+    .ix-list,
+    .terms {
+      grid-column: 1 / -1;
+    }
+    .ix-list,
+    .terms {
+      margin-top: 2rem;
+    }
+    .ix-row {
+      grid-template-columns: 1.5rem 1fr 1.2rem;
+    }
+    .ix-p {
+      grid-column: 2;
+      text-align: left;
+    }
+    .ix-p:empty {
+      display: none;
+    }
+    .terms-list > div {
+      grid-template-columns: 1fr;
+    }
+    .split {
+      grid-column: 1;
+    }
+  }
+</style>

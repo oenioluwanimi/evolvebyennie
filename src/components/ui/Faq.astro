@@ -1,0 +1,28 @@
+---
+interface Props { faqs: readonly { q: string; a: string }[]; title?: string; accent?: string; index?: string }
+const { faqs, title = 'Questions,', accent = 'answered.', index } = Astro.props;
+---
+<section class="section faq-block" aria-labelledby="faq-title">
+  <div class="container grid">
+    <div class="fq-head">
+      <p class="eyebrow" data-reveal>{index && <span class="idx">({index})</span>}FAQ</p>
+      <h2 id="faq-title" class="t-h2" data-reveal="lines">{title} <span class="tone-2">{accent}</span></h2>
+    </div>
+    <div class="accordion fq-list">
+      {faqs.map((f) => (
+        <details>
+          <summary>{f.q}<span class="acc-icon" aria-hidden="true"></span></summary>
+          <div class="acc-body"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .fq-head { grid-column: 1 / 5; display: grid; gap: 1rem; align-content: start; }
+  .fq-list { grid-column: 6 / -1; }
+  @media (max-width: 900px) {
+    .fq-head, .fq-list { grid-column: 1 / -1; }
+    .fq-list { margin-top: 2rem; }
+  }
+</style>

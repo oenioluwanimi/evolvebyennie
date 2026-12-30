@@ -1,0 +1,160 @@
+---
+/**
+ * Studio bench: the visitor handles the illustrative "your brand." site themselves.
+ * Device, view (finished or exploded into layers) and a small design system (palette,
+ * type, corners). Every control is a real button with aria-pressed; nothing is saved.
+ */
+import SiteMock from './SiteMock.astro';
+
+const groups = [
+  { key: 'device', label: 'Screen', options: [['desktop', 'Desktop'], ['tablet', 'Tablet'], ['phone', 'Phone']] },
+  { key: 'state', label: 'View', options: [['live', 'Finished'], ['wire', 'Blueprint'], ['layers', 'Layers']] },
+  { key: 'palette', label: 'Palette', options: [['ivory', 'Ivory'], ['obsidian', 'Obsidian'], ['silver', 'Silver']] },
+  { key: 'type', label: 'Typeface', options: [['grotesk', 'Grotesk'], ['serif', 'Serif']] },
+  { key: 'corners', label: 'Corners', options: [['soft', 'Soft'], ['sharp', 'Sharp'], ['round', 'Round']] },
+] as const;
+---
+<section class="section bench" aria-labelledby="bench-title" data-bench>
+  <div class="container bench-grid">
+    <div class="bench-copy">
+      <p class="eyebrow" data-reveal>Studio bench</p>
+      <h2 id="bench-title" class="t-h2" data-reveal="lines">Try the <span class="tone-2">material.</span></h2>
+      <p class="t-muted bench-lede" data-reveal>
+        A website is a system, not a picture. Change the screen, take it apart, or restyle it and watch one structure hold together. The site is illustrative: it belongs to “your brand.”
+      </p>
+      <div class="bench-controls" data-reveal>
+        {groups.map((g) => (
+          <div class="bench-group" role="group" aria-label={g.label}>
+            <span class="bench-label" aria-hidden="true">{g.label}</span>
+            <div class="bench-opts">
+              {g.options.map(([value, name], i) => (
+                <button type="button" class="bench-btn" data-bench-key={g.key} data-bench-value={value} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="bench-status" aria-live="polite" data-bench-status></p>
+    </div>
+    <div class="bench-stage" data-reveal>
+      <SiteMock state="live" device="desktop" />
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bench]').forEach((bench) => {
+    const mock = bench.querySelector<HTMLElement>('[data-mock]');
+    const size = bench.querySelector<HTMLElement>('[data-mock-size]');
+    const status = bench.querySelector<HTMLElement>('[data-bench-status]');
+    if (!mock) return;
+    const widths: Record<string, string> = { desktop: '1440', tablet: '834', phone: '390' };
+    bench.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-bench-key]');
+      if (!btn) return;
+      const key = btn.dataset.benchKey!;
+      const value = btn.dataset.benchValue!;
+      mock.dataset[key] = value;
+      if (key === 'device' && size) size.textContent = widths[value] ?? '';
+      bench.querySelectorAll<HTMLButtonElement>(`[data-bench-key="${key}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      if (status) status.textContent = `${btn.closest('[role=group]')?.getAttribute('aria-label')}: ${btn.textContent}`;
+    });
+  });
+</script>
+
+<style>
+  .bench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .bench-lede {
+    max-width: 34rem;
+    margin-top: 1.25rem;
+  }
+  .bench-controls {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .bench-group {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+  .bench-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+  .bench-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .bench-btn {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.95rem;
+    border: 1px solid var(--line-control);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+  }
+  .bench-btn:hover {
+    border-color: var(--fg);
+  }
+  .bench-btn[aria-pressed='true'] {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: var(--bg);
+  }
+  .bench-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .bench-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bench-stage {
+    aspect-ratio: 16 / 11;
+    display: grid;
+    place-items: center;
+    perspective: 1400px;
+  }
+  .bench-stage :global(.mock) {
+    width: 100%;
+    height: 100%;
+  }
+  @media (max-width: 960px) {
+    .bench-grid {
+      grid-template-columns: 1fr;
+    }
+    /* The site stays in view while the controls scroll beneath it, so every tap shows its effect. */
+    .bench-stage {
+      order: -1;
+      position: sticky;
+      top: var(--header-h);
+      z-index: 2;
+      height: min(42svh, 26rem);
+      aspect-ratio: auto;
+      padding: 1rem 0;
+      background: var(--bg);
+      box-shadow: 0 1.25rem 1.25rem -1rem var(--bg);
+    }
+    .bench-group {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+  }
+</style>

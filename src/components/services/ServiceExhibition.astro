@@ -1,0 +1,359 @@
+---
+/**
+ * The services overview as an exhibition. One artwork fills the stage; each discipline is a
+ * room. Hovering, focusing or scrolling to a discipline changes the artwork (the scene morphs
+ * in place), the environment's colour and the caption's typography. Every service keeps its
+ * full name, description, published starting prices and link.
+ *
+ * Desktop: list on the left, a sticky stage on the right. Mobile: the stage is a sticky strip
+ * above the list. Reduced motion: still artworks, instant tone changes.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { categoryHref, getCategory, pillars } from '@/data/services';
+import { startingPrice } from '@/lib/pricing/display';
+import { serviceArt, toneClass } from '@/config/art-direction';
+
+const rooms = pillars.flatMap((p) => p.categories.map((id) => ({ pillar: p, c: getCategory(id), d: serviceArt[id] })));
+const first = rooms[0]!;
+---
+<section class:list={['section exhibit', toneClass(first.d.tone)]} aria-labelledby="exhibit-title" data-exhibit data-tone={first.d.tone}>
+  <div class="container ex-grid">
+    <header class="ex-head">
+      <p class="eyebrow">The exhibition · eight disciplines</p>
+      <h2 id="exhibit-title" class="t-h2">Four jobs. <span class="serif accent-color">Eight rooms.</span></h2>
+    </header>
+
+    <ol role="list" class="ex-list">
+      {rooms.map(({ pillar, c, d }, i) => {
+        const once = startingPrice(c.id, 'once');
+        const monthly = startingPrice(c.id, 'monthly');
+        const firstOfPillar = pillar.categories[0] === c.id;
+        return (
+          <li class="ex-item" data-room={c.id} data-art-kind={d.art} data-tone={d.tone} data-figure={d.figure} data-hint={d.hint} data-pillar={pillar.name} data-name={c.shortName} data-index={c.index} aria-current={i === 0 ? 'true' : undefined}>
+            {firstOfPillar && <p class="ex-pillar"><span class="num">0{pillars.indexOf(pillar) + 1}</span> <span>{pillar.name}<span class="accent-color">.</span></span> <span class="t-subtle">{pillar.line}</span></p>}
+            <a href={categoryHref(c)} class="ex-link" data-cursor="Enter">
+              <span class="ex-idx">{c.index}</span>
+              <span class="ex-body">
+                <span class="ex-name">{c.name}</span>
+                <span class="ex-intro">{c.intro}</span>
+                <span class="ex-prices">
+                  {once && <span><small>One-time from</small> <span class="num">{once}</span></span>}
+                  {monthly && <span><small>Monthly from</small> <span class="num">{monthly}</span></span>}
+                </span>
+              </span>
+              <span class="ex-arrow"><Icon name="arrow" /></span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+
+    <div class="ex-stage" aria-hidden="true">
+      <div class="ex-frame" data-cursor-lens>
+        <canvas class="art-canvas" data-art={first.d.art} data-art-seed="17"></canvas>
+        <div class="ex-caption">
+          <span class="ex-cap-idx" data-cap-idx>{first.c.index}</span>
+          <span class="ex-cap-name" data-cap-name>{first.c.shortName}</span>
+          <span class="ex-cap-fig" data-cap-fig>{first.d.figure}</span>
+          <span class="ex-cap-hint" data-cap-hint>{first.d.hint}</span>
+        </div>
+        <span class="ex-corner tl"></span><span class="ex-corner tr"></span><span class="ex-corner bl"></span><span class="ex-corner br"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { getArt } from '@/scripts/art/mount';
+  import type { ArtKind } from '@/scripts/art/scenes';
+
+  const TONES = ['tone-inverse', 'tone-signature', 'tone-silver', 'tone-rose'];
+  document.querySelectorAll<HTMLElement>('[data-exhibit]').forEach((ex) => {
+    const items = Array.from(ex.querySelectorAll<HTMLElement>('.ex-item'));
+    const canvas = ex.querySelector<HTMLCanvasElement>('canvas[data-art]');
+    const cap = {
+      idx: ex.querySelector<HTMLElement>('[data-cap-idx]')!,
+      name: ex.querySelector<HTMLElement>('[data-cap-name]')!,
+      fig: ex.querySelector<HTMLElement>('[data-cap-fig]')!,
+      hint: ex.querySelector<HTMLElement>('[data-cap-hint]')!,
+    };
+    let active = items[0];
+    let hovering = false;
+
+    const activate = (it: HTMLElement | undefined) => {
+      if (!it || it === active) return;
+      active?.removeAttribute('aria-current');
+      it.setAttribute('aria-current', 'true');
+      active = it;
+      const tone = it.dataset.tone ?? 'base';
+      ex.classList.remove(...TONES);
+      if (tone !== 'base') ex.classList.add(`tone-${tone}`);
+      ex.dataset.tone = tone;
+      const art = getArt(canvas);
+      art?.setKind(it.dataset.artKind as ArtKind);
+      requestAnimationFrame(() => art?.refresh());
+      // Caption: letters swap with a short slide.
+      ex.classList.remove('is-swapping');
+      void ex.offsetWidth;
+      ex.classList.add('is-swapping');
+      cap.idx.textContent = it.dataset.index ?? '';
+      cap.name.textContent = it.dataset.name ?? '';
+      cap.fig.textContent = it.dataset.figure ?? '';
+      cap.hint.textContent = it.dataset.hint ?? '';
+      window.dispatchEvent(new CustomEvent('evolve:tone'));
+    };
+
+    items.forEach((it) => {
+      it.addEventListener('pointerenter', () => {
+        hovering = true;
+        activate(it);
+      });
+      it.addEventListener('pointerleave', () => (hovering = false));
+      it.addEventListener('focusin', () => activate(it));
+    });
+    // Scrolling through the list walks the rooms (the main story on touch screens).
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (hovering) return;
+        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (hit) activate(hit.target as HTMLElement);
+      },
+      { rootMargin: '-42% 0px -42% 0px', threshold: [0, 0.5, 1] },
+    );
+    items.forEach((it) => io.observe(it));
+  });
+</script>
+
+<style>
+  .exhibit {
+    transition:
+      background-color 0.9s var(--ease-out),
+      color 0.6s var(--ease-out);
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+  .exhibit :is(.ex-intro, .ex-prices small, .ex-pillar .t-subtle, .ex-idx, .ex-cap-fig, .ex-cap-hint, .eyebrow) {
+    transition: color 0.6s var(--ease-out);
+  }
+  .ex-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  .ex-head {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 1rem;
+    margin-bottom: var(--space-l);
+  }
+  .ex-list {
+    grid-column: 1 / 6;
+    grid-row: 2;
+  }
+  .ex-stage {
+    grid-column: 6 / -1;
+    grid-row: 2;
+    position: sticky;
+    top: calc(var(--header-h) + 1rem);
+    height: calc(100svh - var(--header-h) - 2rem);
+    align-self: start;
+  }
+  .ex-frame {
+    position: relative;
+    height: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg-2) 60%, transparent);
+    transition: background-color 0.9s var(--ease-out), border-color 0.6s;
+  }
+  .ex-corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--accent);
+    opacity: 0.7;
+  }
+  .ex-corner.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; }
+  .ex-corner.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; }
+  .ex-corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; }
+  .ex-corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
+  .ex-caption {
+    position: absolute;
+    left: clamp(1.25rem, 3vw, 2.5rem);
+    bottom: clamp(1.25rem, 3vw, 2.25rem);
+    right: clamp(1.25rem, 3vw, 2.5rem);
+    display: grid;
+    gap: 0.4rem;
+    pointer-events: none;
+  }
+  .ex-cap-idx {
+    font-family: var(--font-display);
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  .ex-cap-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(3rem, 7vw, 7.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .ex-cap-fig {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--fg-2);
+  }
+  .ex-cap-hint {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--fg-3);
+  }
+  .ex-pillar {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    padding: 2.5rem 0 0.9rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .ex-pillar .num {
+    font-size: 0.8rem;
+    color: var(--fg-3);
+  }
+  .ex-pillar .t-subtle {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    letter-spacing: 0;
+  }
+  .ex-item:first-child .ex-pillar {
+    padding-top: 0;
+  }
+  .ex-link {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) 1.5rem;
+    gap: 0.75rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    position: relative;
+  }
+  .ex-idx {
+    font-family: var(--font-display);
+    color: var(--fg-3);
+    padding-top: 0.35rem;
+  }
+  .ex-body {
+    display: grid;
+    gap: 0.55rem;
+  }
+  .ex-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.1vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1), color 0.4s;
+    transform-origin: left center;
+  }
+  .ex-intro {
+    color: var(--fg-2);
+    font-size: 0.9rem;
+    max-width: 52ch;
+  }
+  .ex-prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+  }
+  .ex-prices small {
+    color: var(--fg-3);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .ex-arrow {
+    padding-top: 0.35rem;
+    opacity: 0.4;
+    transition: transform 0.5s var(--ease-out), opacity 0.3s;
+  }
+  /* The active room: name springs forward, the rest recede. */
+  .ex-item[aria-current='true'] .ex-idx {
+    color: var(--accent);
+  }
+  .ex-item[aria-current='true'] .ex-name {
+    transform: translateX(0.4rem);
+    color: var(--accent);
+  }
+  .ex-item[aria-current='true'] .ex-arrow {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+  .ex-link::before {
+    content: '';
+    position: absolute;
+    left: -0.9rem;
+    top: 1.6rem;
+    bottom: 1.6rem;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .ex-item[aria-current='true'] .ex-link::before {
+    transform: scaleY(1);
+  }
+  @media (hover: hover) {
+    .ex-list:hover .ex-item:not([aria-current='true']) .ex-link {
+      opacity: 0.55;
+    }
+    .ex-link {
+      transition: opacity 0.4s;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .exhibit.is-swapping :is(.ex-cap-name, .ex-cap-idx, .ex-cap-fig, .ex-cap-hint) {
+      animation: ex-swap 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+    }
+    .exhibit.is-swapping .ex-cap-fig { animation-delay: 0.06s; }
+    .exhibit.is-swapping .ex-cap-hint { animation-delay: 0.12s; }
+  }
+  @keyframes ex-swap {
+    from {
+      opacity: 0;
+      transform: translateY(0.5em) skewX(-8deg);
+      filter: blur(6px);
+    }
+  }
+
+  @media (max-width: 960px) {
+    .ex-list,
+    .ex-stage {
+      grid-column: 1 / -1;
+    }
+    .ex-stage {
+      grid-row: 2;
+      top: calc(var(--header-h) + 0.5rem);
+      height: clamp(190px, 28svh, 300px);
+      z-index: 1;
+      margin-bottom: 1rem;
+    }
+    .ex-list {
+      grid-row: 3;
+    }
+    .ex-frame {
+      background: var(--bg-2);
+    }
+    .ex-cap-name {
+      font-size: clamp(1.9rem, 8.5vw, 3.2rem);
+    }
+    .ex-cap-hint {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,6 @@
+/** Server-only environment access. Read at runtime so secrets are never inlined into client bundles. */
+export function serverEnv(name: string): string | undefined {
+  const fromProcess = typeof process !== 'undefined' ? process.env?.[name] : undefined;
+  const value = fromProcess ?? (import.meta.env as Record<string, string | undefined>)[name];
+  return value && value.trim() ? value.trim() : undefined;
+}

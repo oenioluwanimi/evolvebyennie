@@ -1,0 +1,211 @@
+---
+/** Discover → Evolve. Pinned horizontal story on wide screens; a calm vertical sequence elsewhere. */
+import { processSteps } from '@/data/studio';
+interface Props { index?: string }
+const { index = '07' } = Astro.props;
+---
+<section class="process" data-process aria-labelledby="process-title">
+  <div class="pr-pin" data-process-pin>
+    <div class="container pr-head">
+      <p class="eyebrow"><span class="idx">({index})</span>How we work</p>
+      <h2 id="process-title" class="t-h2">Six stages. <span class="tone-2">One continuous loop.</span></h2>
+      <div class="pr-progress" aria-hidden="true"><span data-process-bar></span></div>
+    </div>
+    <ol class="pr-track" role="list" data-process-track>
+      {processSteps.map((s, i) => (
+        <li class:list={['pr-step', { last: i === processSteps.length - 1 }]}>
+          <span class="pr-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="pr-name">{s.name}{i === processSteps.length - 1 ? <span class="serif"> — and again.</span> : <span class="pr-arrow" aria-hidden="true">→</span>}</h3>
+          <p class="pr-body">{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .process {
+    position: relative;
+    padding-block: var(--space-2xl);
+    overflow: clip;
+  }
+  .pr-head {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: var(--space-xl);
+  }
+  .pr-progress {
+    height: 1px;
+    background: var(--line);
+    margin-top: 1rem;
+    overflow: hidden;
+  }
+  .pr-progress span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .pr-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l) var(--gutter);
+    width: min(100% - 2 * var(--margin), var(--max));
+    margin-inline: auto;
+  }
+  .pr-step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .pr-n {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 9vw, 9rem);
+    font-weight: 500;
+    letter-spacing: -0.07em;
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--fg-3);
+  }
+  .pr-name {
+    font-size: var(--fs-h3);
+    letter-spacing: -0.035em;
+  }
+  .pr-arrow {
+    margin-left: 0.4em;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .pr-name .serif {
+    color: var(--accent);
+  }
+  .pr-body {
+    color: var(--fg-2);
+    max-width: 34ch;
+  }
+  .pr-step.last .pr-n {
+    color: var(--accent);
+    -webkit-text-stroke: 0;
+  }
+
+  /* Horizontal mode (enabled by script on wide, motion-friendly screens) */
+  :global(.process-horizontal) .process {
+    padding-block: 0;
+  }
+  :global(.process-horizontal) .pr-pin {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: calc(var(--header-h) + 2rem) 3rem;
+  }
+  :global(.process-horizontal) .pr-track {
+    display: flex;
+    width: max-content;
+    margin: 0;
+    padding-left: var(--margin);
+    padding-right: var(--margin);
+    gap: 0;
+  }
+  :global(.process-horizontal) .pr-step {
+    width: clamp(320px, 34vw, 560px);
+    padding-right: clamp(2rem, 4vw, 5rem);
+  }
+  /* The step crossing the reading line comes forward; the rest recede. */
+  :global(.process-horizontal) .pr-step .pr-n,
+  :global(.process-horizontal) .pr-step .pr-name,
+  :global(.process-horizontal) .pr-step .pr-body {
+    transition: color 0.5s var(--ease-out), -webkit-text-stroke-color 0.5s var(--ease-out), opacity 0.5s var(--ease-out);
+  }
+  :global(.process-horizontal) .pr-step:not(.is-active) .pr-name,
+  :global(.process-horizontal) .pr-step:not(.is-active) .pr-body {
+    opacity: 0.42;
+  }
+  :global(.process-horizontal) .pr-step.is-active .pr-n {
+    color: var(--fg);
+    -webkit-text-stroke-color: transparent;
+  }
+  :global(.process-horizontal) .pr-step.is-active {
+    border-top-color: var(--accent);
+  }
+  :global(.process-horizontal) .pr-step.last.is-active .pr-n {
+    color: var(--accent);
+  }
+  @media (max-width: 960px) {
+    .pr-track {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .pr-track {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  const section = document.querySelector<HTMLElement>('[data-process]');
+  if (section) {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    const pin = section.querySelector<HTMLElement>('[data-process-pin]')!;
+    const track = section.querySelector<HTMLElement>('[data-process-track]')!;
+    const bar = section.querySelector<HTMLElement>('[data-process-bar]')!;
+    const steps = Array.from(section.querySelectorAll<HTMLElement>('.pr-step'));
+    let current = -1;
+    /** Mark the step whose left edge has most recently crossed the reading line (40% of the viewport). */
+    const markActive = () => {
+      const line = window.innerWidth * 0.4;
+      let idx = 0;
+      steps.forEach((el, i) => {
+        if (el.getBoundingClientRect().left < line) idx = i;
+      });
+      if (idx === current) return;
+      current = idx;
+      steps.forEach((el, i) => el.classList.toggle('is-active', i === idx));
+    };
+
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      document.documentElement.classList.add('process-horizontal');
+      const distance = () => track.scrollWidth - window.innerWidth;
+      const tween = gsap.to(track, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: pin,
+          start: 'top top',
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            gsap.set(bar, { scaleX: self.progress });
+            markActive();
+          },
+        },
+      });
+      ScrollTrigger.refresh();
+      markActive();
+      return () => {
+        steps.forEach((el) => el.classList.remove('is-active'));
+        current = -1;
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(track, { clearProps: 'transform' });
+        document.documentElement.classList.remove('process-horizontal');
+      };
+    });
+
+    mm.add('(max-width: 1023px), (prefers-reduced-motion: reduce)', () => {
+      gsap.set(bar, { scaleX: 1 });
+    });
+  }
+</script>

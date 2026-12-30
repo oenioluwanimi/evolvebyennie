@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/ui/Icon.astro';
+const links = [
+  { href: '/services', label: 'Services' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/work', label: 'Work' },
+  { href: '/insights', label: 'Journal' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+<BaseLayout title="Page not found" description="This page has evolved beyond recognition — or never existed." noindex>
+  <section class="nf">
+    <div class="nf-atmos" aria-hidden="true"></div>
+    <div class="container nf-inner">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="nf-title">This page has <span class="serif accent-color">evolved</span> elsewhere.</h1>
+      <p class="t-lead nf-lede">The link may be out of date, or the address mistyped. Here are some places worth going instead.</p>
+      <div class="nf-actions">
+        <a href="/" class="btn btn-signature" data-magnetic>Back to home <Icon name="arrow" /></a>
+        <button type="button" class="btn btn-ghost" data-palette-open>Search the site <kbd>⌘K</kbd></button>
+      </div>
+      <ul role="list" class="nf-links">
+        {links.map((l) => <li><a href={l.href} class="link">{l.label} <Icon name="arrow-up-right" /></a></li>)}
+      </ul>
+    </div>
+    <canvas class="nf-play" data-nf-play data-cursor="Throw" aria-hidden="true"></canvas>
+    <p class="nf-hint" aria-hidden="true">The page fell apart. Grab the pieces and throw them.</p>
+    <p class="nf-giant" aria-hidden="true">404</p>
+  </section>
+  <script>
+    // A playful moment: the missing page's "404" drops in as physical letters you can throw.
+    const c = document.querySelector<HTMLCanvasElement>('[data-nf-play]');
+    if (c && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelector('.nf')?.classList.add('is-playing');
+      import('@/scripts/lab/gravity').then(({ createGravity }) => createGravity(c, { reduced: false, word: '404', objects: 6 }));
+    }
+  </script>
+</BaseLayout>
+<style>
+  .nf { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: hidden; padding: calc(var(--header-h) + 4rem) 0 6rem; }
+  .nf-atmos { position: absolute; inset: 0; background: radial-gradient(60% 50% at 80% 30%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%); pointer-events: none; }
+  .nf-inner { position: relative; display: grid; gap: 1.5rem; }
+  .nf-title { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.8rem, 7.5vw, 7rem); line-height: 0.95; letter-spacing: -0.05em; max-width: 14ch; }
+  .nf-title .serif { font-weight: 400; letter-spacing: -0.02em; }
+  .nf-lede { max-width: 46ch; }
+  .nf-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .nf-actions kbd { font-family: var(--font-body); font-size: 0.75rem; opacity: 0.7; }
+  .nf-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .nf-play { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; touch-action: pan-y; --fg: var(--c-oxblood-600); --accent: var(--c-rose); }
+  :global([data-theme='light']) .nf-play { --fg: var(--c-rose); --accent: var(--c-oxblood); }
+  .nf-inner { z-index: 1; pointer-events: none; }
+  .nf-inner :is(a, button) { pointer-events: auto; }
+  .nf-hint { position: absolute; right: var(--margin); top: calc(var(--header-h) + 1.5rem); z-index: 1; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-3); display: none; }
+  .nf.is-playing .nf-hint { display: block; }
+  .nf.is-playing .nf-giant { display: none; }
+  .nf-giant { position: absolute; right: -2vw; bottom: -6vw; font-family: var(--font-display); font-weight: 500; font-size: 38vw; line-height: 0.8; letter-spacing: -0.07em; color: transparent; -webkit-text-stroke: 1px var(--line-strong); pointer-events: none; user-select: none; }
+</style>

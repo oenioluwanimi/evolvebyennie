@@ -1,0 +1,83 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import ContactAside from '@/components/contact/ContactAside.astro';
+import EnquiryForm from '@/components/forms/EnquiryForm';
+import Faq from '@/components/ui/Faq.astro';
+import { site } from '@/config/site';
+import { requireItem } from '@/data/catalogue';
+import { priceLabel } from '@/lib/pricing/display';
+import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Free website review', href: '/website-review' }];
+const audit = requireItem('strat-website-audit');
+const seoAudit = requireItem('seo-audit');
+const looks = [
+  { t: 'First impression', b: 'Is it immediately clear who you are, what you offer and what a visitor should do next?' },
+  { t: 'Mobile experience', b: 'How the site feels on the phone most of your customers are holding.' },
+  { t: 'Speed', b: 'An indicative look at loading performance and the most obvious causes of delay.' },
+  { t: 'Search basics', b: 'Titles, descriptions and the fundamentals that help Google understand the site.' },
+  { t: 'Enquiry path', b: 'How easily someone can contact, book or buy — and where they might give up.' },
+  { t: 'Trust signals', b: 'Whether the site gives a careful visitor enough reason to believe you.' },
+];
+const faqs = [
+  { q: 'Is the review really free?', a: 'Yes. There is no charge and no obligation. If we think we can help, we will say so — and if your site is in good shape, we will say that too.' },
+  { q: 'How is this different from a paid audit?', a: `The free review is a preliminary, high-level look at the most visible opportunities. A comprehensive website audit (${priceLabel(audit)}) or SEO audit (${priceLabel(seoAudit)}) goes much deeper: technical analysis, accessibility checks, content review and a prioritised, written action plan.` },
+  { q: 'How long does it take?', a: 'We aim to reply within a few working days, depending on demand. You will hear from us either way.' },
+  { q: 'Do I need to give you access to anything?', a: 'No. The free review uses only what is publicly visible. Please do not send passwords or private data through the form.' },
+  { q: 'Will you guarantee better rankings?', a: 'No — nobody honestly can. We will point out what is likely holding your site back and what usually helps.' },
+];
+---
+<BaseLayout title="Free Website Review" description="Request a free, no-obligation preliminary review of your website from Evolve by Ennie: first impressions, mobile experience, speed, search basics and enquiry path." jsonLd={[breadcrumbSchema(crumbs), faqSchema(faqs)]}>
+  <PageHero title="A second pair of eyes," accent="free of charge." lede="Send us your website and the challenge you are facing. We will take an honest, preliminary look and come back with the clearest opportunities we see." crumbs={crumbs} size="h1" art="scan" scene="review" />
+
+  <section class="section looks" aria-labelledby="looks-h">
+    <div class="container">
+      <h2 id="looks-h" class="eyebrow">What we look at</h2>
+      <ol class="looks-grid" role="list">
+        {looks.map((l, i) => (
+          <li data-reveal>
+            <span class="lk-i">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="lk-t">{l.t}</h3>
+            <p class="t-subtle">{l.b}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="notice looks-note"><span>
+        <strong>Please note:</strong> this is a preliminary review, not a full audit. It highlights visible opportunities rather than every issue, and it does not include access to your analytics, hosting or code. For depth, see the <a href={`/pricing?add=${audit.id}#configurator`}>comprehensive website audit</a>.
+      </span></p>
+    </div>
+  </section>
+
+  <section class="section form-section" aria-label="Website review request form">
+    <div class="container grid">
+      <div class="fs-form">
+        <EnquiryForm client:idle variant="review" responseTime={site.contact.responseTime} />
+        <noscript><p class="notice">This form needs JavaScript to send securely. Please enable it.</p></noscript>
+      </div>
+      <div class="fs-aside"><ContactAside heading="Prefer to talk?" /></div>
+    </div>
+  </section>
+  <Faq faqs={faqs} />
+</BaseLayout>
+<style>
+  .looks { padding-top: 0; }
+  .looks-grid { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .looks-grid li { padding: 1.75rem 1.5rem 2rem 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.6rem; align-content: start; }
+  .looks-grid li:not(:nth-child(3n + 1)) { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+  .lk-i { font-family: var(--font-display); font-size: 0.8rem; color: var(--accent); }
+  .lk-t { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .looks-note { margin-top: 2rem; max-width: 70ch; }
+  .form-section { padding-top: 0; }
+  .fs-form { grid-column: 1 / 8; }
+  .fs-aside { grid-column: 9 / -1; }
+  @media (max-width: 960px) {
+    .fs-form, .fs-aside { grid-column: 1 / -1; } .fs-aside { margin-top: 3rem; }
+    .looks-grid { grid-template-columns: 1fr 1fr; }
+    .looks-grid li, .looks-grid li:not(:nth-child(3n + 1)) { padding: 1.5rem 1.25rem 1.5rem 0; border-left: 0; }
+    .looks-grid li:nth-child(even) { padding-left: 1.25rem; border-left: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    .looks-grid { grid-template-columns: 1fr; }
+    .looks-grid li:nth-child(even) { padding-left: 0; border-left: 0; }
+  }
+</style>

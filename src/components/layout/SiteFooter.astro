@@ -1,0 +1,167 @@
+---
+import Wordmark from '@/components/brand/Wordmark.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site, whatsappLink } from '@/config/site';
+import { primaryNav, secondaryNav, legalNav } from '@/config/navigation';
+import { categories, categoryHref } from '@/data/services';
+
+const year = new Date().getFullYear();
+const wa = whatsappLink();
+---
+<footer class="site-footer tone-inverse" aria-labelledby="footer-title">
+  <h2 id="footer-title" class="visually-hidden">Site footer</h2>
+  <div class="container">
+    <div class="f-grid">
+      <nav aria-label="Studio" class="f-col">
+        <p class="f-h">Studio</p>
+        <ul role="list">
+          <li><a href="/">Home</a></li>
+          {primaryNav.filter((l) => l.href !== '/services').map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+          {secondaryNav.slice(0, 2).map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-label="Services" class="f-col">
+        <p class="f-h">Services</p>
+        <ul role="list">
+          {categories.map((c) => <li><a href={categoryHref(c)}>{c.shortName}</a></li>)}
+        </ul>
+      </nav>
+      <div class="f-col">
+        <p class="f-h">Get in touch</p>
+        <ul role="list">
+          <li><a href="/start-a-project">Start a project</a></li>
+          <li><a href="/website-review">Free website review</a></li>
+          <li><a href="/contact">Contact</a></li>
+          {site.contact.email && <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>}
+          {wa && <li><a href={wa} target="_blank" rel="noopener">WhatsApp <Icon name="arrow-up-right" /></a></li>}
+          {site.social.map((s) => <li><a href={s.url} target="_blank" rel="noopener me">{s.label} <Icon name="arrow-up-right" /></a></li>)}
+        </ul>
+      </div>
+      <div class="f-col f-place">
+        <p class="f-h">Studio time</p>
+        <p class="f-clock"><span class="num" data-studio-clock>--:--</span> <span class="t-subtle">WAT</span></p>
+        <p class="t-subtle t-small">{site.location.city}, {site.location.country}.<br />Working with businesses worldwide.</p>
+        <div class="f-theme" role="group" aria-label="Colour theme">
+          <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-set="system" aria-pressed="false">System</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="f-mark" aria-hidden="true">
+      <Wordmark size="xl" />
+    </div>
+
+    <div class="f-bottom">
+      <p>© {year} {site.name}. {site.descriptor}.</p>
+      <ul role="list">
+        {legalNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        <li><a href="/faq">FAQ</a></li>
+      </ul>
+      <p class="t-subtle">{site.tagline}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    padding-top: var(--space-2xl);
+    padding-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .f-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem var(--gutter);
+    padding-block: var(--space-xl);
+  }
+  .f-h {
+    font-family: var(--font-display);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--fg-3);
+    margin-bottom: 1rem;
+  }
+  .f-col ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .f-col a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0;
+    text-decoration: none;
+    color: var(--fg-2);
+    transition: color var(--dur-fast);
+    overflow-wrap: anywhere;
+  }
+  .f-col a:hover {
+    color: var(--fg);
+  }
+  .f-clock {
+    font-size: 2rem;
+    line-height: 1;
+    margin-bottom: 0.75rem;
+  }
+  .f-theme {
+    margin-top: 1.25rem;
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+  .f-theme button {
+    padding: 0.55rem 0.8rem;
+    font-size: 0.78rem;
+    font-family: var(--font-display);
+    color: var(--fg-2);
+    transition: background-color var(--dur-fast), color var(--dur-fast);
+  }
+  .f-theme button:hover {
+    color: var(--fg);
+  }
+  .f-theme button[aria-pressed='true'] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .f-mark {
+    display: flex;
+    justify-content: center;
+    margin-block: 0 1rem;
+    line-height: 0.8;
+    opacity: 0.95;
+  }
+  .f-mark :global(.wordmark) {
+    --_s: clamp(4rem, 19vw, 20rem) !important;
+  }
+  .f-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--fg-2);
+  }
+  .f-bottom ul {
+    display: flex;
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+  }
+  .f-bottom a {
+    color: inherit;
+  }
+  @media (max-width: 860px) {
+    .f-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

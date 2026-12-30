@@ -1,0 +1,262 @@
+---
+/**
+ * A generative cover for an article: an abstract composition chosen by topic and varied by
+ * the article's slug, so every article has its own artwork without stock photography.
+ * Pure SVG, rendered at build time.
+ */
+interface Props {
+  slug: string;
+  /** The article's subject (topic) or, failing that, its section. */
+  category: string;
+  /** A named motif that overrides the topic's. */
+  cover?: 'butterfly' | 'mind' | 'memory' | 'tide' | 'tracker';
+  /** When given, the cover is announced as an image with this description. */
+  alt?: string;
+  title: string;
+  variant?: 'card' | 'feature' | 'band';
+  class?: string;
+}
+const { slug, category, cover, alt, title, variant = 'card', class: className } = Astro.props;
+
+let h = 2166136261;
+for (const ch of slug) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+const rand = () => {
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return ((h ^= h >>> 16) >>> 0) / 4294967296;
+};
+const palettes = [
+  { bg: '#651D32', fg: '#F5F1E8', ac: '#D6B4BE' },
+  { bg: '#111113', fg: '#C6C9CF', ac: '#D6B4BE' },
+  { bg: '#D6B4BE', fg: '#4B1525', ac: '#111113' },
+  { bg: '#C6C9CF', fg: '#111113', ac: '#651D32' },
+  { bg: '#E8E1D2', fg: '#111113', ac: '#651D32' },
+];
+const motifPalettes: Record<string, (typeof palettes)[number]> = {
+  butterfly: palettes[0]!,
+  mind: palettes[1]!,
+  memory: palettes[2]!,
+  tide: palettes[3]!,
+  tracker: palettes[4]!,
+};
+const seeded = palettes[Math.floor(rand() * palettes.length)]!;
+const pal = (cover && motifPalettes[cover]) || seeded;
+const W = 800;
+const H = variant === 'band' ? 420 : variant === 'feature' ? 640 : 560;
+
+type Mark = { d?: string; cx?: number; cy?: number; r?: number; x?: number; y?: number; w?: number; hh?: number; a?: number; s?: string };
+const marks: Mark[] = [];
+const motif = (() => {
+  if (cover) return cover;
+  switch (category) {
+    case 'Metamorphosis':
+      return 'butterfly';
+    case 'AI':
+      return 'mind';
+    case 'Change':
+      return 'tide';
+    case 'Website development':
+      return 'frames';
+    case 'SEO':
+      return 'ripples';
+    case 'Business systems':
+      return 'nodes';
+    case 'Customer experience':
+      return 'circles';
+    case 'Digital growth':
+      return 'rise';
+    case 'Branding':
+      return 'glyph';
+    default:
+      return 'lines';
+  }
+})();
+/** The signature cover (The Beauty of Becoming): an art-directed composition, drawn separately below. */
+const bf = { wings: [] as { d: string; a: number; w: number; rot: number }[], chrysalis: '', path: '', scales: [] as { x: number; y: number; r: number; a: number }[], cx: 0, cy: 0 };
+if (motif === 'butterfly') {
+  // Temple Fay's butterfly curve, r = e^sin θ − 2cos 4θ + sin⁵((2θ − π)/24). The curve is mirror
+  // symmetric across one axis, so it is turned to stand upright, larger wings above. Nested at
+  // several scales, like growth rings: becoming, layer on layer.
+  bf.cx = W * 0.6;
+  bf.cy = H * 0.5;
+  for (let k = 0; k < 8; k++) {
+    const sc = (H / 11.5) * (1 - k * 0.1);
+    let d = '';
+    for (let i = 0; i <= 1600; i++) {
+      const t = (i / 1600) * 12 * Math.PI;
+      const r = Math.exp(Math.sin(t)) - 2 * Math.cos(4 * t) + Math.pow(Math.sin((2 * t - Math.PI) / 24), 5);
+      const x = bf.cx + Math.cos(t) * r * sc;
+      const y = bf.cy - Math.sin(t) * r * sc + sc * 0.6;
+      d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+    bf.wings.push({ d, a: k === 0 ? 1 : 0.42 - k * 0.04, w: k === 0 ? 1.8 : 1, rot: (k % 2 ? 1 : -1) * k * 0.9 });
+  }
+  // The chrysalis it came from: silk wound around a spindle, low on the left.
+  const qx = W * 0.15;
+  const qy = H * 0.66;
+  const qh = H * 0.24;
+  let q = '';
+  for (let i = 0; i <= 420; i++) {
+    const v = i / 420;
+    const a = v * Math.PI * 22;
+    const w = Math.pow(Math.sin(v * Math.PI), 0.8) * qh * 0.17;
+    q += `${i ? 'L' : 'M'}${(qx + Math.cos(a) * w).toFixed(1)} ${(qy - qh / 2 + v * qh + Math.sin(a) * w * 0.3).toFixed(1)}`;
+  }
+  bf.chrysalis = q;
+  // The way between them, and the scales shed along it.
+  bf.path = `M${qx} ${qy - qh / 2 - 8} C${W * 0.2} ${H * 0.18} ${W * 0.4} ${H * 0.16} ${bf.cx - 6} ${bf.cy - H * 0.02}`;
+  for (let i = 0; i < 70; i++) {
+    const u = rand();
+    bf.scales.push({ x: W * (0.12 + u * 0.82) + (rand() - 0.5) * 60, y: H * (0.12 + rand() * 0.76), r: 0.8 + rand() * 2.2, a: 0.15 + rand() * 0.6 });
+  }
+} else if (motif === 'tracker') {
+  // Five stages completing a circle, the last one lit: a promise kept, step by step.
+  const cx = W * 0.6;
+  const cy = H * 0.5;
+  const R = H * 0.3;
+  const arc = (r: number, a0: number, a1: number) => {
+    const p = (a: number) => `${(cx + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`;
+    return `M${p(a0)} A${r} ${r} 0 0 1 ${p(a1)}`;
+  };
+  const gap = 0.12;
+  for (let i = 0; i < 5; i++) {
+    const a0 = -Math.PI / 2 + (i / 5) * Math.PI * 2 + gap / 2;
+    const a1 = a0 + (Math.PI * 2) / 5 - gap;
+    marks.push({ d: arc(R, a0, a1), a: i === 4 ? 1 : 0.3 + i * 0.15, s: i === 4 ? 'w' : undefined });
+    const tick = (a: number) => `M${(cx + Math.cos(a) * (R - 18)).toFixed(1)} ${(cy + Math.sin(a) * (R - 18)).toFixed(1)} L${(cx + Math.cos(a) * (R + 18)).toFixed(1)} ${(cy + Math.sin(a) * (R + 18)).toFixed(1)}`;
+    marks.push({ d: tick(a0 - gap / 2), a: 0.5 });
+  }
+  for (let i = 1; i < 6; i++) marks.push({ cx, cy, r: R + 30 + i * i * 9, a: 0.22 - i * 0.03 });
+  marks.push({ cx, cy, r: R * 0.42, a: 0.5 });
+} else if (motif === 'mind') {
+  // A machine's even grid, and one hand-drawn line that refuses to follow it.
+  for (let x = 60; x <= W - 60; x += 40) for (let y = 50; y <= H - 50; y += 40) marks.push({ cx: x, cy: y, r: 1.6, a: 0.5 });
+  let d = `M40 ${H * 0.7}`;
+  let x = 40;
+  let y = H * 0.7;
+  for (let i = 0; i < 18; i++) {
+    const nx = x + 34 + rand() * 18;
+    const ny = H * 0.5 + Math.sin(i * 0.7 + rand()) * H * 0.28;
+    d += ` Q${x + (nx - x) * 0.5 + (rand() - 0.5) * 60} ${y + (rand() - 0.5) * 120} ${nx} ${ny}`;
+    x = nx;
+    y = ny;
+  }
+  marks.push({ d, a: 1, s: 'w' });
+} else if (motif === 'memory') {
+  // A mark, and the rings it leaves: what a brand is, once it is remembered.
+  const cx = W * 0.62;
+  const cy = H * 0.5;
+  for (let i = 1; i < 16; i++) marks.push({ cx, cy, r: 18 + i * i * 2.2, a: Math.max(0.08, 0.9 - i * 0.055) });
+  marks.push({ d: `M${cx - 22} ${cy}a22 22 0 1 1 22 22`, a: 1, s: 'w' });
+} else if (motif === 'tide') {
+  // Everything moves; one line stays still and is left behind.
+  for (let i = 0; i < 22; i++) {
+    const base = 40 + i * ((H - 80) / 21);
+    let d = `M0 ${base}`;
+    for (let x = 0; x <= W; x += 20) d += ` L${x} ${(base + Math.sin(x / 70 + i * 0.5) * (10 + i * 0.6)).toFixed(1)}`;
+    marks.push({ d, a: 0.25 + (i / 22) * 0.4 });
+  }
+  marks.push({ d: `M40 ${H * 0.46} H${W * 0.42}`, a: 1, s: 'w' });
+} else if (motif === 'frames') {
+  for (let i = 0; i < 5; i++) {
+    const x = 120 + i * 50 + rand() * 40;
+    const y = 80 + i * 40 + rand() * 30;
+    marks.push({ x, y, w: 420 - i * 20, hh: 280 - i * 16, a: 0.25 + i * 0.15 });
+  }
+} else if (motif === 'ripples') {
+  const cx = 300 + rand() * 300;
+  const cy = H * (0.35 + rand() * 0.3);
+  for (let i = 1; i < 14; i++) marks.push({ cx, cy, r: i * 34 + rand() * 6, a: 1 - i / 14 });
+} else if (motif === 'nodes') {
+  const pts = Array.from({ length: 12 }, () => [80 + rand() * 640, 60 + rand() * (H - 120)] as const);
+  pts.forEach(([x, y], i) => {
+    const [x2, y2] = pts[(i + 1 + Math.floor(rand() * 3)) % pts.length]!;
+    marks.push({ d: `M${x} ${y}H${(x + x2) / 2}V${y2}H${x2}`, a: 0.6 });
+    marks.push({ cx: x, cy: y, r: 7, a: 1 });
+  });
+} else if (motif === 'circles') {
+  for (let i = 0; i < 4; i++) marks.push({ cx: 260 + i * 95 + rand() * 30, cy: H / 2 + (rand() - 0.5) * 80, r: 130 + rand() * 40, a: 0.7 });
+} else if (motif === 'rise') {
+  let y = H - 80;
+  let d = `M60 ${y}`;
+  for (let x = 60; x <= 740; x += 40) {
+    y -= rand() * 28 - 4;
+    d += ` L${x} ${y}`;
+    marks.push({ x: x - 8, y, w: 16, hh: H - 60 - y, a: 0.35 });
+  }
+  marks.push({ d, a: 1, s: 'w' });
+} else {
+  for (let i = 0; i < 26; i++) {
+    const y = 40 + i * ((H - 80) / 26);
+    marks.push({ d: `M${60 + rand() * 120} ${y} H${400 + rand() * 340}`, a: 0.3 + rand() * 0.6 });
+  }
+}
+const initial = title.replace(/[^A-Za-z]/g, '').charAt(0) || 'e';
+const uid = `ac-${slug}-${variant}`;
+---
+<figure class:list={['acover', `acover-${variant}`, className]} role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : 'true'} style={`--c-bg:${pal.bg};--c-fg:${pal.fg};--c-ac:${pal.ac}`}>
+  {motif === 'butterfly' ? (
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id={`${uid}-bg`} cx="60%" cy="46%" r="75%">
+        <stop offset="0" stop-color="#8a2a49" />
+        <stop offset="0.45" stop-color="#651D32" />
+        <stop offset="1" stop-color="#1c0e14" />
+      </radialGradient>
+      <radialGradient id={`${uid}-glow`} cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#D6B4BE" stop-opacity="0.38" />
+        <stop offset="1" stop-color="#D6B4BE" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id={`${uid}-wing`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F5F1E8" />
+        <stop offset="0.55" stop-color="#D6B4BE" />
+        <stop offset="1" stop-color="#C6C9CF" />
+      </linearGradient>
+    </defs>
+    <rect width={W} height={H} fill={`url(#${uid}-bg)`} />
+    <circle cx={bf.cx} cy={bf.cy} r={H * 0.46} fill={`url(#${uid}-glow)`} />
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d={bf.path} stroke="#F5F1E8" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="1.5 9" />
+      <path d={bf.chrysalis} stroke="#C6C9CF" stroke-opacity="0.75" stroke-width="1" />
+      {bf.wings.slice().reverse().map((wg) => <path d={wg.d} stroke={`url(#${uid}-wing)`} stroke-opacity={wg.a} stroke-width={wg.w} transform={`rotate(${wg.rot} ${bf.cx} ${bf.cy})`} />)}
+      <path d={`M${bf.cx} ${bf.cy - H * 0.05} L${bf.cx} ${bf.cy + H * 0.11}`} stroke="#F5F1E8" stroke-width="2.4" />
+    </g>
+    {bf.scales.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#D6B4BE" fill-opacity={s.a} />)}
+    <text x="40" y={H - 34} font-family="Instrument Serif, serif" font-style="italic" font-size={Math.round(H * 0.06)} fill="#F5F1E8" fill-opacity="0.82">Imago.</text>
+    <text x="40" y={H - 34 - H * 0.075} font-family="Space Grotesk, sans-serif" font-size={Math.round(H * 0.022)} letter-spacing="3" fill="#F5F1E8" fill-opacity="0.6">THE FINAL STAGE OF METAMORPHOSIS</text>
+  </svg>
+  ) : (
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
+    <rect width={W} height={H} fill={pal.bg} />
+    <text x={W - 40} y={H - 30} text-anchor="end" font-family="Instrument Serif, serif" font-style="italic" font-size={H * 0.9} fill={pal.fg} fill-opacity="0.08">{initial}</text>
+    <g fill="none" stroke={pal.fg} stroke-width="1.4">
+      {marks.map((m) =>
+        m.d ? <path d={m.d} stroke-opacity={m.a} stroke-width={m.s === 'w' ? 3 : 1.4} stroke={m.s === 'w' ? pal.ac : pal.fg} />
+        : m.r && m.r < 10 ? <circle cx={m.cx} cy={m.cy} r={m.r} fill={pal.ac} stroke="none" />
+        : m.r ? <circle cx={m.cx} cy={m.cy} r={m.r} stroke-opacity={m.a} />
+        : <rect x={m.x} y={m.y} width={m.w} height={m.hh} rx="6" stroke-opacity={m.a} />,
+      )}
+    </g>
+    <circle cx={W * (0.2 + rand() * 0.6)} cy={H * (0.2 + rand() * 0.6)} r="9" fill={pal.ac} />
+  </svg>
+  )}
+</figure>
+
+<style>
+  .acover {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--c-bg);
+  }
+  .acover svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: transform 1.2s var(--ease-out);
+  }
+  :global(a:hover) > .acover svg,
+  :global(a:hover) .acover svg {
+    transform: scale(1.04);
+  }
+</style>

@@ -1,0 +1,391 @@
+---
+/**
+ * TY Tech — art direction: precise, technical, metallic. A dark stage, a spec-sheet reading
+ * of the homepage, a filmstrip of product bands you can drag through, phones on a lit plinth
+ * and the enquiry-led buying journey. Every image is a capture of the live website.
+ */
+import BrowserFrame from '../BrowserFrame.astro';
+import PhoneFrame from '../PhoneFrame.astro';
+import Icon from '@/components/ui/Icon.astro';
+import hero from '@/assets/work/ty-tech/hero.webp';
+import iphone from '@/assets/work/ty-tech/iphone.webp';
+import duo from '@/assets/work/ty-tech/duo.webp';
+import categories from '@/assets/work/ty-tech/categories.webp';
+import shelves from '@/assets/work/ty-tech/shelves.webp';
+import instruments from '@/assets/work/ty-tech/instruments.webp';
+import promise from '@/assets/work/ty-tech/promise.webp';
+import store from '@/assets/work/ty-tech/store.webp';
+import product from '@/assets/work/ty-tech/product.webp';
+import mHero from '@/assets/work/ty-tech/m-hero.webp';
+import mPixel from '@/assets/work/ty-tech/m-pixel.webp';
+import mShelves from '@/assets/work/ty-tech/m-shelves.webp';
+
+interface Props {
+  url: string;
+}
+const { url } = Astro.props;
+
+const notes = [
+  { n: '01', x: 42, y: 29, title: 'One statement', body: '“Built for what’s next.” set large over a field of glowing lines.' },
+  { n: '02', x: 29, y: 91.5, title: 'Two clear actions', body: 'Shop the store, or see what is new — nothing competes with them.' },
+  { n: '03', x: 52, y: 79, title: 'Trust at a glance', body: 'Brands, warranty and tracked delivery, stated before anyone asks.' },
+  { n: '04', x: 88, y: 79, title: 'Just landed', body: 'The newest device, one tap from the first screen.' },
+];
+const bands = [
+  { img: iphone, alt: 'TY Tech product band for iPhone 18 Pro: headline “Pro, perfectly sized.” with Learn more and Enquire buttons above the phone.', cap: 'Product bands — one device, one line, two actions' },
+  { img: duo, alt: 'Two product panels side by side: MacBook Air (M5) on light grey and Pixel 11 Pro XL on near-black.', cap: 'Light and dark panels pace the scroll' },
+  { img: categories, alt: 'A “Shop by category” carousel of dark cards: phones, laptops, tablets and audio, each with a short headline.', cap: 'Category carousel — “Everything you reach for, in one place.”' },
+  { img: shelves, alt: 'A “Fresh on the shelves” grid of product cards: iPad mini, Apple Watch Ultra 4, Galaxy Z Flip8 and AirPods Pro 3.', cap: 'New and noteworthy, each with a direct enquiry link' },
+  { img: instruments, alt: 'A full-width black band with a digital piano keyboard and the headline “For the moment it finally clicks.”', cap: 'Instruments get a cinematic band of their own' },
+  { img: promise, alt: 'The “Buying tech should feel this easy” band: delivery, 30-day returns, one-year warranty and real experts.', cap: 'The promise, stated plainly' },
+];
+---
+<div class="ty" data-ty>
+  <section class="ty-hero container" aria-label="The homepage">
+    <p class="ty-kicker num">Fig. A — Homepage, desktop</p>
+    <div class="ty-spec">
+      <div class="ty-frame-wrap">
+        <BrowserFrame src={hero} alt="The TY Tech homepage: the headline “Built for what’s next.” over a dark field of glowing red and amber lines, with Shop the store and See what’s new buttons, brand, warranty and delivery notes, and a “Just landed” card for iPhone 18 Pro." url={url} eager sizes="(max-width: 860px) 100vw, 1200px" class="ty-frame" />
+        <ol role="list" class="ty-pins" aria-hidden="true">
+          {notes.map((n) => <li style={`left:${n.x}%;top:${n.y}%`}><span>{n.n}</span></li>)}
+        </ol>
+      </div>
+      <ol role="list" class="ty-notes">
+        {notes.map((n) => (
+          <li><span class="num">{n.n}</span><strong>{n.title}</strong><span>{n.body}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="ty-strip-section" aria-labelledby="ty-strip-title">
+    <div class="container ty-strip-head">
+      <h2 id="ty-strip-title" class="ty-h">Product, given room.</h2>
+      <p class="ty-p">Full-width bands alternate between light and dark, so the scroll has a rhythm and each device gets a stage. Drag, swipe or use the arrow keys to look along the page.</p>
+    </div>
+    <div class="ty-strip" tabindex="0" role="region" aria-label="Homepage sections, scrollable" data-cursor="Drag" data-drag-scroll>
+      <ul role="list">
+        {bands.map((b, i) => (
+          <li>
+            <BrowserFrame src={b.img} alt={b.alt} url={url} sizes="(max-width: 860px) 85vw, 52vw" />
+            <p class="ty-cap"><span class="num">B.{i + 1}</span> {b.cap}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ty-phones" aria-labelledby="ty-phones-title">
+    <div class="ty-plinth" aria-hidden="true"></div>
+    <div class="container ty-phones-grid">
+      <div class="ty-phones-copy">
+        <p class="ty-kicker num">Fig. C — Mobile</p>
+        <h2 id="ty-phones-title" class="ty-h">In the hand,<br />where it is used.</h2>
+        <p class="ty-p">The statement and both actions hold the first screen; product bands recompose into tall single cards; the catalogue reflows for one-handed browsing.</p>
+      </div>
+      <div class="ty-phone-row">
+        <PhoneFrame src={mHero} alt="TY Tech on a phone: the “Built for what’s next.” hero with Shop the store and See what’s new." finish="graphite" class="ty-phone p1" />
+        <PhoneFrame src={mPixel} alt="TY Tech on a phone: the Pixel 11 Pro XL band with Learn more and Enquire buttons." finish="silver" class="ty-phone p2" />
+        <PhoneFrame src={mShelves} alt="TY Tech on a phone: product cards for iPad mini and Apple Watch Ultra 4." finish="graphite" class="ty-phone p3" />
+      </div>
+    </div>
+  </section>
+
+  <section class="ty-buy container" aria-labelledby="ty-buy-title">
+    <div class="ty-buy-copy">
+      <p class="ty-kicker num">Fig. D — Enquiry-led buying</p>
+      <h2 id="ty-buy-title" class="ty-h">Pricing on request,<br />made effortless.</h2>
+      <p class="ty-p">TY Tech confirms prices personally, so there is no checkout to pretend otherwise. The store groups dozens of products into clear categories, and every product page pairs availability, quantity, highlights and specs with <em>Enquire now</em> and <em>Get a quote</em>.</p>
+      <a class="btn btn-ty" href={url} target="_blank" rel="noopener noreferrer" data-cursor="Visit live site">Visit live website <Icon name="external" class="btn-arrow" /><span class="visually-hidden"> (opens in a new tab)</span></a>
+    </div>
+    <div class="ty-buy-frames">
+      <BrowserFrame src={store} alt="The TY Tech store page: “The store.” with a Phones row of product cards beneath." url={url} class="ty-buy-a" sizes="(max-width: 860px) 100vw, 40vw" />
+      <BrowserFrame src={product} alt="The iPhone 18 Pro product page: quantity selector, “Available to order”, pricing shared on request, and Enquire now and Get a quote buttons." url={url} class="ty-buy-b" sizes="(max-width: 860px) 100vw, 40vw" />
+    </div>
+  </section>
+</div>
+
+<style>
+  /* TY Tech's own stage: graphite, silver and a single amber spark from their identity. */
+  .ty {
+    color-scheme: dark;
+    --fg: #f2f2f4;
+    --fg-2: rgb(242 242 244 / 0.72);
+    --fg-3: rgb(242 242 244 / 0.5);
+    --line: rgb(255 255 255 / 0.12);
+    --line-strong: rgb(255 255 255 / 0.28);
+    --ty-amber: #f5b82e;
+    background:
+      radial-gradient(60% 40% at 80% 0%, rgb(245 184 46 / 0.08), transparent 70%),
+      linear-gradient(#0b0c10, #0e1015);
+    color: var(--fg);
+    padding-bottom: var(--space-2xl);
+  }
+  .ty-kicker {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--fg-3);
+  }
+  .ty-h {
+    font-size: clamp(2.2rem, 4.6vw, 4.4rem);
+    letter-spacing: -0.05em;
+    line-height: 0.98;
+  }
+  .ty-p {
+    margin-top: 1.1rem;
+    max-width: 44ch;
+    color: var(--fg-2);
+  }
+
+  /* A — spec sheet */
+  .ty-hero {
+    padding-top: var(--space-xl);
+  }
+  .ty-spec {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: var(--gutter);
+    align-items: end;
+  }
+  .ty-frame-wrap {
+    position: relative;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ty-frame-wrap {
+        animation: ty-flatten linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+        transform-origin: 50% 100%;
+      }
+    }
+  }
+  @keyframes ty-flatten {
+    from { transform: perspective(1600px) rotateX(16deg) scale(0.94); opacity: 0.4; }
+    to { transform: none; opacity: 1; }
+  }
+  .ty-pins {
+    position: absolute;
+    inset: 2rem 0 0;
+    list-style: none;
+    padding: 0;
+    pointer-events: none;
+  }
+  .ty-pins li {
+    position: absolute;
+    translate: -50% -50%;
+  }
+  .ty-pins span {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #0b0c10;
+    background: rgb(242 242 244 / 0.86);
+    box-shadow: 0 0 0 6px rgb(242 242 244 / 0.14), 0 10px 20px -8px rgb(0 0 0 / 0.6);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .ty-notes {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .ty-notes li {
+    display: grid;
+    grid-template-columns: 1.8rem 1fr;
+    gap: 0.15rem 0.6rem;
+    padding-top: 1.1rem;
+    font-size: var(--fs-small);
+    color: var(--fg-2);
+  }
+  .ty-notes .num {
+    grid-row: span 2;
+    color: var(--ty-amber);
+    font-size: 0.75rem;
+    padding-top: 0.15rem;
+  }
+  .ty-notes strong {
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  /* B — filmstrip */
+  .ty-strip-section {
+    margin-top: var(--space-2xl);
+  }
+  .ty-strip-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+    align-items: end;
+  }
+  .ty-strip {
+    margin-top: var(--space-l);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+    outline-offset: -4px;
+  }
+  .ty-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .ty-strip.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .ty-strip ul {
+    display: flex;
+    gap: clamp(1rem, 2vw, 2rem);
+    padding: 0 max(var(--margin), (100vw - var(--max)) / 2) 2rem;
+    width: max-content;
+    list-style: none;
+  }
+  .ty-strip li {
+    width: min(52vw, 860px);
+    scroll-snap-align: center;
+  }
+  .ty-strip.is-dragging :global(img) {
+    pointer-events: none;
+  }
+  .ty-cap {
+    margin-top: 0.9rem;
+    font-size: var(--fs-small);
+    color: var(--fg-2);
+  }
+  .ty-cap .num {
+    margin-right: 0.5rem;
+    color: var(--ty-amber);
+  }
+
+  /* C — phones on a lit plinth */
+  .ty-phones {
+    position: relative;
+    margin-top: var(--space-2xl);
+    padding-block: var(--space-xl);
+    overflow: clip;
+  }
+  .ty-plinth {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(50% 45% at 68% 62%, rgb(198 201 207 / 0.16), transparent 70%),
+      repeating-radial-gradient(circle at 68% 120%, transparent 0 46px, rgb(255 255 255 / 0.05) 46px 47px);
+    mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
+  }
+  .ty-phones-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: var(--gutter);
+    align-items: center;
+  }
+  .ty-phone-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.75rem, 2vw, 2rem);
+    align-items: start;
+  }
+  .ty-phone-row :global(.p2) {
+    margin-top: 4rem;
+  }
+  .ty-phone-row :global(.p3) {
+    margin-top: 1.5rem;
+  }
+
+  /* D — enquiry-led buying */
+  .ty-buy {
+    margin-top: var(--space-2xl);
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    gap: var(--gutter);
+    align-items: center;
+  }
+  .ty-buy-copy .btn {
+    margin-top: 1.75rem;
+  }
+  .btn-ty {
+    background: var(--fg);
+    color: #0b0c10;
+    --btn-hover-bg: var(--ty-amber);
+  }
+  .ty-buy-frames {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .ty-buy-frames :global(.ty-buy-a) {
+    grid-column: 1 / 10;
+    grid-row: 1;
+  }
+  .ty-buy-frames :global(.ty-buy-b) {
+    grid-column: 4 / -1;
+    grid-row: 1;
+    margin-top: 32%;
+  }
+
+  @media (max-width: 860px) {
+    .ty-spec,
+    .ty-strip-head,
+    .ty-phones-grid,
+    .ty-buy {
+      grid-template-columns: 1fr;
+    }
+    .ty-pins {
+      display: none;
+    }
+    .ty-notes .num {
+      color: var(--ty-amber);
+    }
+    .ty-strip li {
+      width: 84vw;
+    }
+    .ty-phone-row :global(.p2) {
+      margin-top: 2rem;
+    }
+  }
+</style>
+
+<script>
+  // Drag to scroll for mouse users; touch and keyboard use native scrolling.
+  for (const strip of document.querySelectorAll<HTMLElement>('[data-drag-scroll]')) {
+    let down = false;
+    let startX = 0;
+    let startScroll = 0;
+    let moved = 0;
+    strip.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      down = true;
+      moved = 0;
+      startX = e.clientX;
+      startScroll = strip.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      if (moved > 4) strip.classList.add('is-dragging');
+      strip.scrollLeft = startScroll - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      strip.classList.remove('is-dragging');
+    });
+    strip.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const item = strip.querySelector('li');
+      strip.scrollBy({ left: (item?.clientWidth ?? 600) * (e.key === 'ArrowRight' ? 1 : -1), behavior: 'smooth' });
+    });
+  }
+</script>

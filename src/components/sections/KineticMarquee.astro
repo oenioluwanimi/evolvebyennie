@@ -1,0 +1,176 @@
+---
+/**
+ * Kinetic typography band — the brand's recurring "momentum" expression.
+ *
+ * Rows drift in opposite directions; scroll velocity makes them surge, lean, gain weight and
+ * reverse with the scroll direction (see scripts/kinetic.ts). Outlined words turn solid under a
+ * pointer torch. The phrase is in the page once as real text for assistive technology and
+ * search; the moving copies are decorative. Static under reduced motion.
+ *
+ * Row styles: 'sans' (outline + solid words, Space Grotesk), 'serif' (italic Instrument Serif),
+ * 'mono' (small spaced caps — a quiet counter-rhythm).
+ */
+interface Row {
+  words: string[];
+  speed: number;
+  style?: 'sans' | 'serif' | 'mono';
+}
+interface Props {
+  rows: Row[];
+  label: string;
+  tone?: 'default' | 'inverse' | 'signature';
+  class?: string;
+}
+const { rows, label, tone = 'default', class: cls } = Astro.props;
+const sep = 'M13.5 33.5H50.5C50.5 21.8 42.3 13.5 31.9 13.5C20.9 13.5 13.5 22 13.5 32.3C13.5 42.9 21.2 50.5 32 50.5C39.2 50.5 44.2 47.4 47.4 42.6';
+---
+<section class:list={['kinetic', `k-${tone}`, tone !== 'default' && `tone-${tone}`, cls]} aria-label={label} data-kinetic>
+  <p class="visually-hidden">{rows.map((r) => r.words.join(' ')).join(' — ')}</p>
+  {rows.map((row) => (
+    <div class:list={['k-row', `k-${row.style ?? 'sans'}`]} data-kinetic-row data-speed={row.speed} aria-hidden="true">
+      {['base', 'solid'].map((layer) => (
+        <div class:list={['k-layer', `k-${layer}`]}>
+          <div class="k-track" data-kinetic-track>
+            {[0, 1].map(() => (
+              <span class="k-phrase">
+                {row.words.map((w, i) => (
+                  <span class="k-unit">
+                    <span class:list={['k-word', { 'k-out': (row.style ?? 'sans') === 'sans' && i % 2 === 1 }]}>{w}</span>
+                    <svg class="k-sep" viewBox="0 0 64 64"><path d={sep} fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" /></svg>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  ))}
+</section>
+
+<script>
+  import { initAllKinetic } from '@/scripts/kinetic';
+  initAllKinetic();
+</script>
+
+<style>
+  .kinetic {
+    --k-wght: 420;
+    --k-stretch: 1;
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 6vw, 5.5rem);
+    background: var(--bg);
+    color: var(--fg);
+    isolation: isolate;
+  }
+  .k-row {
+    position: relative;
+    white-space: nowrap;
+  }
+  .k-row + .k-row {
+    margin-top: clamp(0.25rem, 1vw, 0.9rem);
+  }
+  .k-layer {
+    overflow: hidden;
+  }
+  .k-solid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: circle(0px at var(--tx, 50%) var(--ty, 50%));
+    transition: clip-path 0.6s var(--ease-evolve);
+  }
+  .kinetic.is-lit .k-solid {
+    clip-path: circle(clamp(5rem, 11vw, 10rem) at var(--tx, 50%) var(--ty, 50%));
+    transition: clip-path 0.08s linear;
+  }
+  .k-track {
+    display: inline-flex;
+    will-change: transform;
+    transform-origin: 50% 60%;
+  }
+  .k-phrase,
+  .k-unit {
+    display: inline-flex;
+    align-items: center;
+  }
+  .k-unit {
+    gap: clamp(1.25rem, 2.6vw, 2.6rem);
+    padding-right: clamp(1.25rem, 2.6vw, 2.6rem);
+  }
+  .k-sans .k-word {
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 10.5vw, 10.5rem);
+    font-variation-settings: 'wght' var(--k-wght);
+    font-weight: var(--k-wght);
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+    text-transform: uppercase;
+    display: inline-block;
+    transform: scaleX(var(--k-stretch));
+    transform-origin: 50% 50%;
+  }
+  .k-sans .k-out {
+    color: transparent;
+    -webkit-text-stroke: 1.2px var(--fg);
+  }
+  /* The torch layer: every word solid, in metal. */
+  .k-solid .k-word,
+  .k-solid .k-out {
+    color: transparent;
+    -webkit-text-stroke: 0;
+    background: linear-gradient(100deg, var(--c-silver) 10%, var(--c-ivory) 38%, var(--c-rose) 60%, var(--c-silver) 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .k-serif .k-word {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(2.6rem, 7.4vw, 7.4rem);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--fg-2);
+  }
+  .k-mono .k-word {
+    font-family: var(--font-display);
+    font-size: clamp(0.72rem, 1vw, 0.85rem);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+  .k-mono .k-unit {
+    gap: 1.4rem;
+    padding-right: 1.4rem;
+  }
+  .k-sep {
+    width: 0.34em;
+    height: 0.34em;
+    flex: none;
+    color: var(--accent);
+  }
+  .k-sans .k-sep {
+    font-size: clamp(3.4rem, 10.5vw, 10.5rem);
+  }
+  .k-serif .k-sep {
+    font-size: clamp(2.6rem, 7.4vw, 7.4rem);
+    color: var(--fg-3);
+  }
+  .k-mono .k-sep {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  .k-mono .k-solid {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .k-solid {
+      display: none;
+    }
+  }
+  @media (hover: none) {
+    .k-solid {
+      display: none;
+    }
+  }
+</style>

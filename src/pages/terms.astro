@@ -1,0 +1,43 @@
+---
+import LegalPage from '@/components/legal/LegalPage.astro';
+import { site } from '@/config/site';
+import { paymentTerms, exclusions, pricingDisclaimer, outcomeDisclaimer } from '@/config/commerce';
+---
+<LegalPage title="Terms" accent="of service." path="/terms" updated="December 2026" description="The terms that apply to using the Evolve by Ennie website and to the studio’s estimates, payments and services.">
+  <h2>About these terms</h2>
+  <p>These terms apply to your use of this website and summarise the general basis on which {site.name} provides its services. Each engagement is confirmed in a written proposal or agreement, which takes precedence over this page where the two differ.</p>
+
+  <h2>Prices and estimates</h2>
+  <p>{pricingDisclaimer} Estimates produced by the website’s pricing configurator are for planning purposes only and do not form a contract or a binding quotation.</p>
+  <p>Naira and international (USD) prices are set independently. International prices are not currency conversions, and some services are quoted individually for international clients.</p>
+
+  <h2>Payment terms</h2>
+  <ul>
+    {paymentTerms.map((t) => <li><strong>{t.title}:</strong> {t.detail}</li>)}
+  </ul>
+
+  <h2>What prices do not include</h2>
+  <p>Unless your proposal states otherwise, the following are not included and are paid separately:</p>
+  <ul>{exclusions.map((e) => <li>{e}</li>)}</ul>
+
+  <h2>Revisions and scope</h2>
+  <p>Each package includes the revision rounds stated in its proposal. Further revisions, and any work outside the agreed scope, are quoted before they begin. Nothing additional is charged without your agreement.</p>
+
+  <h2>Results</h2>
+  <p>{outcomeDisclaimer} In particular, we never guarantee specific search engine rankings, traffic, sales or social media growth.</p>
+
+  <h2>Ownership</h2>
+  <p>On receipt of final payment, you own the approved final designs, content we create for you and your website files, subject to the licences of any third-party fonts, images, plugins or software used. We may keep working files, and may show the work in our portfolio only with your permission.</p>
+
+  <h2>Your responsibilities</h2>
+  <p>You confirm that you have the right to use any content, images and trademarks you supply, and that information provided for your project is accurate. Timelines depend on receiving content and feedback when agreed.</p>
+
+  <h2>Healthcare and regulated businesses</h2>
+  <p>Where a project involves patient, financial or other regulated information, the applicable legal and regulatory requirements will be identified and agreed in writing before any system is built. The studio does not claim compliance with any specific standard unless that has been formally established.</p>
+
+  <h2>Using this website</h2>
+  <p>The content of this website, including its design, text and artwork, belongs to {site.name} unless stated otherwise. You may share links to it freely, but please do not copy its design or content without permission. We work to keep the site accurate and available but cannot guarantee it will always be error-free or uninterrupted.</p>
+
+  <h2>Governing law</h2>
+  <p>These terms are intended to be governed by the laws of the Federal Republic of Nigeria, subject to confirmation in the final reviewed version.</p>
+</LegalPage>

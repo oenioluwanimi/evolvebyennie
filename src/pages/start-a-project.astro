@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import ContactAside from '@/components/contact/ContactAside.astro';
+import EnquiryForm from '@/components/forms/EnquiryForm';
+import { categories } from '@/data/services';
+import { site } from '@/config/site';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Start a project', href: '/start-a-project' }];
+const serviceOptions = categories.map((c) => ({ id: c.id, label: c.name }));
+---
+<BaseLayout title="Start a Project" description="Tell Evolve by Ennie about your business and what you would like to build — websites, branding, SEO, systems and more. A considered reply, usually within two working days." jsonLd={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="Let’s build what" accent="comes next." lede="Tell us where your business is and where you would like it to be. A rough idea is enough — part of our job is helping you shape it." crumbs={crumbs} size="h1" art="bloom" layout="stage" scene="start">
+    <div class="hero-links">
+      <a href="/pricing#configurator" class="link link-underlined">Prefer to price it first? Build an estimate</a>
+      <a href="/service-finder" class="link link-underlined">Not sure what you need? Try the service finder</a>
+    </div>
+  </PageHero>
+  <section class="section form-section" aria-label="Project enquiry form">
+    <div class="container grid">
+      <div class="fs-form">
+        <EnquiryForm client:load variant="project" serviceOptions={serviceOptions} responseTime={site.contact.responseTime} />
+        <noscript><p class="notice">This form needs JavaScript to send securely. Please enable it, or use one of the channels listed alongside.</p></noscript>
+      </div>
+      <div class="fs-aside"><ContactAside note="Budgets help us suggest the right scope — they are never used to inflate a quotation. All published prices are starting points, confirmed in writing after discovery." /></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .hero-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; align-items: center; }
+  .form-section { padding-top: 0; }
+  .fs-form { grid-column: 1 / 8; }
+  .fs-aside { grid-column: 9 / -1; }
+  @media (max-width: 960px) { .fs-form, .fs-aside { grid-column: 1 / -1; } .fs-aside { margin-top: 3rem; } }
+</style>

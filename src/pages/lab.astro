@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import KineticType from '@/components/lab/KineticType';
+import GravityType from '@/components/lab/GravityType.astro';
+import MaterialStudio from '@/components/lab/MaterialStudio.astro';
+import GlassStudy from '@/components/lab/GlassStudy';
+import '@/components/lab/lab.css';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'The Lab', href: '/lab' }];
+const experiments = [
+  { id: 'gravity', n: '01', title: 'Gravity type', tags: ['Physics', 'Interaction'], lede: 'Letters as objects. The word falls, collides, rolls and stacks — grab any piece and throw it, switch gravity off, or press empty space for a shockwave. A small rigid-body engine written for this page.' },
+  { id: 'material', n: '02', title: 'Material studio', tags: ['WebGL', '3D', 'Material'], lede: 'The sculpture from our homepage, to hold. Turn it with inertia, morph it between its three forms and try it in four finishes — from liquid chrome to refractive glass.' },
+  { id: 'kinetic', n: '03', title: 'Variable weight field', tags: ['Typography', 'Variable fonts'], lede: 'A word that thickens where you look. An exploration of variable type as an interface material — weight as emphasis, emphasis as feedback.' },
+  { id: 'glass', n: '04', title: 'Glass lens', tags: ['Material', 'CSS'], lede: 'Frosted glass is easy to overuse. This study looks for the edge between atmosphere and illegibility.' },
+];
+---
+<BaseLayout title="The Lab — Experiments in Creative Technology" description="Interactive experiments from Evolve by Ennie in typography, motion and material — studio explorations, separate from client work." jsonLd={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="The Lab." accent="Curiosity, in public." lede="Small, working experiments in typography, motion and material. They inform how we design — but they are studio explorations, not client projects." crumbs={crumbs} size="h1" art="orbit" scene="lab">
+    <nav aria-label="Experiments" class="lab-index">
+      {experiments.map((e) => <a href={`#${e.id}`} class="link"><span class="accent-color">{e.n}</span> {e.title}</a>)}
+    </nav>
+  </PageHero>
+
+  {experiments.map((e) => (
+    <section class="section lab-exp" id={e.id} aria-labelledby={`${e.id}-h`}>
+      <div class="container grid">
+        <header class="le-head">
+          <p class="eyebrow no-rule"><span class="idx">({e.n})</span>Experiment</p>
+          <h2 id={`${e.id}-h`} class="t-h3">{e.title}</h2>
+          <p class="t-subtle">{e.lede}</p>
+          <ul role="list" class="le-tags">{e.tags.map((t) => <li>{t}</li>)}</ul>
+        </header>
+        <div class="le-stage">
+          {e.id === 'kinetic' && <KineticType client:visible />}
+          {e.id === 'gravity' && <GravityType />}
+          {e.id === 'material' && <MaterialStudio />}
+          {e.id === 'glass' && <GlassStudy client:visible />}
+          <noscript><p class="notice">This experiment needs JavaScript.</p></noscript>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section lab-note" aria-label="About the Lab">
+    <div class="container">
+      <p class="t-lead">Interested in bringing this kind of craft to a real product? <a href="/start-a-project" class="link link-underlined">Start a project</a> or explore <a href="/services/digital-strategy-consulting" class="link link-underlined">creative technology consulting</a>.</p>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .lab-index { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+  .lab-exp { border-top: 1px solid var(--line); }
+  .le-head { grid-column: 1 / 5; display: grid; gap: 1rem; align-content: start; position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; }
+  .le-stage { grid-column: 5 / -1; }
+  .le-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .le-tags li { font-size: 0.75rem; padding: 0.25rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; color: var(--fg-2); }
+  .lab-note { padding-top: 0; }
+  .lab-note p { max-width: 50ch; }
+  @media (max-width: 960px) {
+    .le-head, .le-stage { grid-column: 1 / -1; }
+    .le-head { position: static; margin-bottom: 1.75rem; }
+  }
+</style>

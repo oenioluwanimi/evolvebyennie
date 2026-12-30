@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import Marquee from '@/components/sections/Marquee.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ServiceExhibition from '@/components/services/ServiceExhibition.astro';
+import { futureServices } from '@/data/catalogue';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+import { capabilities } from '@/data/studio';
+
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services' }];
+---
+<BaseLayout
+  title="Services — Websites, Branding, SEO & Business Systems"
+  description="Website development, branding, SEO, social media, email marketing, business automation, website care and digital strategy — one connected studio in Lagos, Nigeria."
+  jsonLd={[breadcrumbSchema(crumbs)]}
+>
+  <PageHero title="Beyond websites." accent="Built for growth." lede="Eight disciplines organised around four simple jobs: build what you need, grow who you reach, manage what you run and decide what comes next." crumbs={crumbs} art="constellation" layout="stage">
+    <a href="/service-finder" class="btn btn-ghost">Not sure? Use the service finder <Icon name="arrow" class="btn-arrow" /></a>
+  </PageHero>
+
+  <Marquee words={capabilities} />
+
+  <ServiceExhibition />
+
+  <section class="section horizon" aria-labelledby="horizon-title">
+    <div class="container grid">
+      <div class="hz-head">
+        <p class="eyebrow">On the horizon</p>
+        <h2 id="horizon-title" class="t-h3">Services we are <span class="tone-2">developing.</span></h2>
+        <p class="t-muted t-small">These are not yet available. If one would help your business, tell us — demand shapes what we build next.</p>
+      </div>
+      <ul role="list" class="hz-list">
+        {futureServices.map((f) => <li><span>{f.name}</span><span class="t-subtle">{f.summary}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <FinalCta />
+</BaseLayout>
+
+<style>
+  .hz-head { grid-column: 1 / 5; display: grid; gap: 1rem; align-content: start; }
+  .hz-list { grid-column: 6 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--gutter); }
+  .hz-list li { display: grid; gap: 0.2rem; padding: 0.9rem 0; border-bottom: 1px dashed var(--line-strong); font-family: var(--font-display); }
+  .hz-list li span + span { font-family: var(--font-body); font-size: 0.82rem; }
+  @media (max-width: 960px) {
+    .hz-head, .hz-list { grid-column: 1 / -1; }
+    .hz-list { margin-top: 2rem; grid-template-columns: 1fr; }
+  }
+</style>

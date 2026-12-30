@@ -1,0 +1,630 @@
+---
+/**
+ * An illustrative website, built from real layout. It belongs to no client: the brand is
+ * literally "your brand." It is the material the Website Development page builds in front
+ * of the visitor (WebBuild) and lets them restyle (WebBench).
+ *
+ * States (data-state on the root):   chaos → wire → design → layers → live
+ *   chaos   parts float loose in depth, outlines only
+ *   wire    parts in place as a blueprint: boxes, text bars, crossed image frames
+ *   design  type, colour, imagery and controls arrive
+ *   layers  an exploded 3D view: each part on its own layer, annotated with its markup
+ *   live    the finished page
+ * Device (data-device): desktop | tablet | phone — the frame resizes and the page reflows
+ * through container queries, exactly as a responsive site does.
+ * Skin (data-palette, data-type, data-corners): the bench's design-system controls.
+ */
+interface Props {
+  state?: 'chaos' | 'wire' | 'design' | 'layers' | 'live';
+  device?: 'desktop' | 'tablet' | 'phone';
+  labelled?: boolean;
+}
+const { state = 'live', device = 'desktop', labelled = true } = Astro.props;
+
+// Each part's loose position in the chaos state: designed offsets, so it scatters the same way every time.
+const loose = (k: number) => {
+  const a = k * 2.399963; // golden angle
+  const r = 28 + (k % 3) * 14;
+  return `--sx:${(Math.cos(a) * r).toFixed(1)}%;--sy:${(Math.sin(a) * r * 0.9).toFixed(1)}%;--sz:${((k % 4) * 90 - 120).toFixed(0)}px;--sr:${((k * 37) % 50) - 25}deg;--k:${k}`;
+};
+---
+<div class="mock" data-mock data-state={state} data-device={device} data-palette="ivory" data-type="grotesk" data-corners="soft" role={labelled ? 'img' : undefined} aria-label={labelled ? 'Illustration: a website layout for "your brand", shown as it is planned, designed, engineered and adapted to each screen size' : undefined} aria-hidden={labelled ? undefined : 'true'}>
+  <div class="mk-frame">
+    <div class="mk-chrome" style={loose(0)}>
+      <span class="mk-dots"><i></i><i></i><i></i></span>
+      <span class="mk-url">yourbrand.com</span>
+      <span class="mk-size" data-mock-size>1440</span>
+    </div>
+    <div class="mk-page">
+      <svg class="mk-grid" viewBox="0 0 12 10" preserveAspectRatio="none" aria-hidden="true">
+        {Array.from({ length: 13 }, (_, i) => <line x1={i} y1="0" x2={i} y2="10" pathLength="1" style={`--g:${i}`} />)}
+      </svg>
+
+      <header class="mk-part mk-nav" data-layer="4" style={loose(1)}>
+        <span class="mk-logo">your brand<b>.</b></span>
+        <span class="mk-links"><span>Work</span><span>Services</span><span>About</span></span>
+        <span class="mk-btn mk-btn-sm">Contact</span>
+        <span class="mk-burger"><i></i><i></i></span>
+        <code class="mk-code">&lt;header role="banner"&gt;</code>
+      </header>
+
+      <section class="mk-hero">
+        <div class="mk-part mk-copy" data-layer="3" style={loose(2)}>
+          <span class="mk-eyebrow">New season</span>
+          <span class="mk-h1">Your story, <em>beautifully</em> told.</span>
+          <span class="mk-p">A considered home for everything your customers need to know, love and act on.</span>
+          <span class="mk-ctas"><span class="mk-btn">Get started</span><span class="mk-btn mk-ghost">Learn more</span></span>
+          <code class="mk-code">h1 · font-size: clamp(2rem, 5vw, 4rem)</code>
+        </div>
+        <div class="mk-part mk-media" data-layer="1" style={loose(3)}>
+          <span class="mk-art"><i></i><i></i><i></i></span>
+          <svg class="mk-x" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L10 10M10 0L0 10" /></svg>
+          <code class="mk-code">&lt;img loading="lazy" alt="…"&gt;</code>
+        </div>
+      </section>
+
+      <section class="mk-cards">
+        {['Clear', 'Fast', 'Yours'].map((t, i) => (
+          <div class="mk-part mk-card" data-layer="2" style={loose(4 + i)}>
+            <span class="mk-ico"></span>
+            <span class="mk-h3">{t}</span>
+            <span class="mk-lines"><i></i><i></i></span>
+            {i === 1 && <code class="mk-code">grid-template-columns: repeat(3, 1fr)</code>}
+          </div>
+        ))}
+      </section>
+
+      <footer class="mk-part mk-foot" data-layer="0" style={loose(7)}>
+        <span class="mk-logo">your brand<b>.</b></span>
+        <span class="mk-lines"><i></i><i></i></span>
+        <code class="mk-code">&lt;footer&gt; · analytics you own</code>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ── The material: a page described in container units, so it scales with its frame ── */
+  .mock {
+    --m-bg: #f6f2ea;
+    --m-fg: #17161a;
+    --m-sub: #5e5a63;
+    --m-accent: #6b2137;
+    --m-soft: #e7dfd2;
+    --m-art-a: #6b2137;
+    --m-art-b: #d6b4be;
+    --m-art-c: #c6c9cf;
+    --m-font: var(--font-display);
+    --m-radius: 1.6cqi;
+    --m-wire: color-mix(in srgb, var(--fg) 72%, transparent);
+    --spring: cubic-bezier(0.2, 0.9, 0.25, 1.12);
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    perspective: 1600px;
+    perspective-origin: 50% 40%;
+  }
+  .mock[data-palette='obsidian'] {
+    --m-bg: #141317;
+    --m-fg: #f3eee4;
+    --m-sub: #a9a4ae;
+    --m-accent: #d6b4be;
+    --m-soft: #24222a;
+    --m-art-a: #651d32;
+    --m-art-b: #d6b4be;
+    --m-art-c: #3a3740;
+  }
+  .mock[data-palette='silver'] {
+    --m-bg: #e4e6ea;
+    --m-fg: #121318;
+    --m-sub: #4f535c;
+    --m-accent: #1f3a5f;
+    --m-soft: #cfd3da;
+    --m-art-a: #1f3a5f;
+    --m-art-b: #8fa6c4;
+    --m-art-c: #f5f1e8;
+  }
+  .mock[data-type='serif'] {
+    --m-font: var(--font-serif);
+  }
+  .mock[data-corners='sharp'] {
+    --m-radius: 0;
+  }
+  .mock[data-corners='round'] {
+    --m-radius: 4cqi;
+  }
+
+  .mk-frame {
+    position: relative;
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 10.4;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    border-radius: 14px;
+    transform-style: preserve-3d;
+    transition:
+      width 1.1s var(--spring),
+      aspect-ratio 1.1s var(--spring),
+      transform 1.2s var(--spring),
+      border-radius 0.8s var(--ease-out);
+  }
+  .mock[data-device='tablet'] .mk-frame {
+    width: 58%;
+    aspect-ratio: 3 / 4;
+    border-radius: 22px;
+  }
+  .mock[data-device='phone'] .mk-frame {
+    width: 31%;
+    aspect-ratio: 9 / 19;
+    border-radius: 30px;
+  }
+
+  .mk-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 14px 14px 0 0;
+    background: color-mix(in srgb, var(--m-fg) 6%, var(--m-bg));
+    border: 1px solid color-mix(in srgb, var(--m-fg) 12%, transparent);
+    border-bottom: 0;
+    font: 500 0.62rem/1 var(--font-display);
+    letter-spacing: 0.04em;
+    color: var(--m-sub);
+    transition: opacity 0.6s, transform 1.1s var(--spring), background 0.6s, border-radius 0.8s;
+  }
+  .mk-dots {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .mk-dots i {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--m-fg) 22%, transparent);
+  }
+  .mk-url {
+    flex: 1;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--m-fg) 6%, transparent);
+    text-align: center;
+  }
+  .mk-size {
+    font-variant-numeric: tabular-nums;
+    min-width: 2.6em;
+    text-align: right;
+  }
+  .mock[data-device='phone'] .mk-chrome {
+    border-radius: 30px 30px 0 0;
+    padding-inline: 1rem;
+  }
+  .mock[data-device='phone'] .mk-url {
+    font-size: 0.5rem;
+  }
+  .mock[data-device='tablet'] .mk-chrome {
+    border-radius: 22px 22px 0 0;
+  }
+
+  .mk-page {
+    position: relative;
+    container-type: inline-size;
+    overflow: hidden;
+    display: grid;
+    align-content: start;
+    gap: 4cqi;
+    padding: 3.2cqi 4.4cqi 4cqi;
+    border-radius: 0 0 14px 14px;
+    background: var(--m-bg);
+    color: var(--m-fg);
+    border: 1px solid color-mix(in srgb, var(--m-fg) 12%, transparent);
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.45), 0 10px 30px -12px rgb(0 0 0 / 0.25);
+    transform-style: preserve-3d;
+    transition: background 0.7s, color 0.7s, box-shadow 0.8s, border-color 0.6s, border-radius 0.8s;
+  }
+  .mock[data-device='phone'] .mk-page {
+    border-radius: 0 0 30px 30px;
+  }
+  .mock[data-device='tablet'] .mk-page {
+    border-radius: 0 0 22px 22px;
+  }
+
+  /* Parts move on a spring, each a beat after the last. */
+  .mk-part {
+    position: relative;
+    transition:
+      transform 1.15s var(--spring) calc(var(--k, 0) * 45ms),
+      opacity 0.7s var(--ease-out) calc(var(--k, 0) * 45ms),
+      background 0.6s,
+      border-color 0.6s,
+      color 0.6s;
+  }
+
+  /* Nav */
+  .mk-nav {
+    display: flex;
+    align-items: center;
+    gap: 3cqi;
+  }
+  .mk-logo {
+    font: 600 2.6cqi/1 var(--m-font);
+    letter-spacing: -0.03em;
+  }
+  .mk-logo b {
+    color: var(--m-accent);
+  }
+  .mk-links {
+    display: flex;
+    gap: 2.6cqi;
+    margin-left: auto;
+    font: 500 1.7cqi/1 var(--font-display);
+    color: var(--m-sub);
+  }
+  .mk-btn {
+    display: inline-block;
+    padding: 1.2cqi 2.4cqi;
+    border-radius: var(--m-radius);
+    background: var(--m-accent);
+    color: var(--m-bg);
+    font: 600 1.7cqi/1 var(--font-display);
+    transition: border-radius 0.6s, background 0.6s, color 0.6s;
+  }
+  .mk-ghost {
+    background: transparent;
+    color: var(--m-fg);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-fg) 30%, transparent);
+  }
+  .mk-burger {
+    display: none;
+    gap: 1cqi;
+    flex-direction: column;
+    margin-left: auto;
+  }
+  .mk-burger i {
+    display: block;
+    width: 6cqi;
+    height: 0.8cqi;
+    border-radius: 1cqi;
+    background: var(--m-fg);
+  }
+
+  /* Hero */
+  .mk-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 4cqi;
+    align-items: center;
+  }
+  .mk-copy {
+    display: grid;
+    gap: 2cqi;
+    align-content: center;
+  }
+  .mk-eyebrow {
+    font: 600 1.4cqi/1 var(--font-display);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--m-accent);
+  }
+  .mk-h1 {
+    font: 500 5.4cqi/0.98 var(--m-font);
+    letter-spacing: -0.045em;
+    transition: font-size 0.8s var(--spring);
+  }
+  .mk-h1 em {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    color: var(--m-accent);
+  }
+  .mock[data-type='serif'] .mk-h1 {
+    letter-spacing: -0.02em;
+  }
+  .mk-p {
+    font: 400 1.8cqi/1.45 var(--font-body, var(--font-display));
+    color: var(--m-sub);
+    max-width: 40ch;
+  }
+  .mk-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4cqi;
+  }
+  .mk-media {
+    aspect-ratio: 4 / 3.4;
+    border-radius: calc(var(--m-radius) * 1.6);
+    overflow: hidden;
+    background: var(--m-soft);
+  }
+  /* The "photograph": an abstract still life in the brand's colours. */
+  .mk-art {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 60% at 70% 30%, var(--m-art-b), transparent 70%),
+      linear-gradient(160deg, var(--m-art-a), color-mix(in srgb, var(--m-art-a) 40%, var(--m-bg)));
+    transition: opacity 0.7s, background 0.7s;
+  }
+  .mk-art i {
+    position: absolute;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--m-art-c) 85%, transparent);
+    box-shadow: inset -1cqi -1.4cqi 3cqi rgb(0 0 0 / 0.25);
+  }
+  .mk-art i:nth-child(1) { width: 38%; aspect-ratio: 1; left: 14%; bottom: 12%; }
+  .mk-art i:nth-child(2) { width: 22%; aspect-ratio: 1; left: 52%; bottom: 18%; background: var(--m-art-b); }
+  .mk-art i:nth-child(3) { width: 12%; aspect-ratio: 1; left: 64%; top: 18%; background: var(--m-bg); opacity: 0.8; }
+  .mk-x {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: var(--m-wire);
+    stroke-width: 0.06;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  /* Cards */
+  .mk-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.4cqi;
+  }
+  .mk-card {
+    display: grid;
+    gap: 1.2cqi;
+    padding: 2.4cqi;
+    border-radius: var(--m-radius);
+    background: var(--m-soft);
+    transition: border-radius 0.6s, background 0.6s;
+  }
+  .mk-ico {
+    width: 4cqi;
+    aspect-ratio: 1;
+    border-radius: calc(var(--m-radius) * 0.6);
+    background: var(--m-accent);
+    opacity: 0.85;
+  }
+  .mk-h3 {
+    font: 600 2.2cqi/1 var(--m-font);
+    letter-spacing: -0.02em;
+  }
+  .mk-lines {
+    display: grid;
+    gap: 0.9cqi;
+  }
+  .mk-lines i {
+    display: block;
+    height: 0.9cqi;
+    border-radius: 1cqi;
+    background: color-mix(in srgb, var(--m-fg) 14%, transparent);
+  }
+  .mk-lines i:last-child {
+    width: 64%;
+  }
+
+  .mk-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3cqi;
+    padding-top: 2.4cqi;
+    border-top: 1px solid color-mix(in srgb, var(--m-fg) 12%, transparent);
+  }
+  .mk-foot .mk-lines {
+    width: 30%;
+  }
+
+  /* Responsive: the same page, reflowed by its own width (tablet, then phone). */
+  @container (max-width: 560px) {
+    .mk-hero {
+      grid-template-columns: 1fr;
+    }
+    .mk-media {
+      aspect-ratio: 16 / 10;
+      order: -1;
+    }
+    .mk-h1 {
+      font-size: 8.4cqi;
+    }
+    .mk-p,
+    .mk-links,
+    .mk-btn {
+      font-size: 2.8cqi;
+    }
+    .mk-logo {
+      font-size: 4cqi;
+    }
+    .mk-cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .mk-card:last-child {
+      grid-column: 1 / -1;
+    }
+    .mk-h3 {
+      font-size: 3.6cqi;
+    }
+    .mk-eyebrow {
+      font-size: 2.2cqi;
+    }
+  }
+  @container (max-width: 300px) {
+    .mk-links,
+    .mk-nav .mk-btn-sm {
+      display: none;
+    }
+    .mk-burger {
+      display: flex;
+    }
+    .mk-h1 {
+      font-size: 11.5cqi;
+    }
+    .mk-p {
+      font-size: 4.2cqi;
+    }
+    .mk-btn {
+      font-size: 4cqi;
+      padding: 2.6cqi 4.6cqi;
+    }
+    .mk-logo {
+      font-size: 5.6cqi;
+    }
+    .mk-cards {
+      grid-template-columns: 1fr;
+    }
+    .mk-h3 {
+      font-size: 5.4cqi;
+    }
+    .mk-ico {
+      width: 8cqi;
+    }
+    .mk-eyebrow {
+      font-size: 3.4cqi;
+    }
+    .mk-page {
+      gap: 6cqi;
+      padding-inline: 6cqi;
+    }
+    .mk-card {
+      padding: 4cqi;
+    }
+    .mk-lines i {
+      height: 1.8cqi;
+    }
+  }
+
+  /* Blueprint grid (wire) */
+  .mk-grid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    stroke: color-mix(in srgb, var(--accent) 60%, transparent);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.6s;
+  }
+  .mk-grid line {
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.9s var(--ease-out) calc(var(--g) * 35ms);
+  }
+
+  /* Markup annotations (layers) */
+  .mk-code {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: 0 -130%;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    background: var(--c-obsidian, #111113);
+    color: #e9e4da;
+    font: 500 0.6rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateZ(30px);
+    pointer-events: none;
+    transition: opacity 0.5s var(--ease-out);
+  }
+
+  /* ── States ── */
+
+  /* chaos: loose in space, outlines only */
+  .mock[data-state='chaos'] .mk-part,
+  .mock[data-state='chaos'] .mk-chrome {
+    transform: translate3d(var(--sx), var(--sy), var(--sz)) rotate(var(--sr));
+    opacity: 0.9;
+  }
+  .mock[data-state='chaos'] .mk-page {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .mock[data-state='chaos'] .mk-chrome {
+    background: transparent;
+  }
+
+  /* chaos and wire: the page is drawn, not yet designed */
+  .mock:is([data-state='chaos'], [data-state='wire']) :is(.mk-part, .mk-chrome) {
+    color: transparent;
+  }
+  .mock:is([data-state='chaos'], [data-state='wire']) .mk-part {
+    outline: 1px dashed var(--m-wire);
+    outline-offset: 0.4cqi;
+    border-radius: 0.6cqi;
+  }
+  .mock:is([data-state='chaos'], [data-state='wire']) :is(.mk-btn, .mk-card, .mk-ico, .mk-media, .mk-lines i, .mk-burger i) {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--m-wire);
+  }
+  .mock:is([data-state='chaos'], [data-state='wire']) :is(.mk-logo, .mk-links span, .mk-h1, .mk-h3, .mk-p, .mk-eyebrow, .mk-btn) {
+    /* Text becomes bars, the way wireframes stand in for copy. */
+    background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--m-wire) 55%, transparent) 0 0.62em, transparent 0.62em 1em);
+    border-radius: 0.3cqi;
+  }
+  .mock:is([data-state='chaos'], [data-state='wire']) :is(.mk-logo b, .mk-h1 em) {
+    color: transparent;
+  }
+  .mock:is([data-state='chaos'], [data-state='wire']) .mk-art {
+    opacity: 0;
+  }
+  .mock:is([data-state='chaos'], [data-state='wire']) .mk-x {
+    opacity: 1;
+  }
+  .mock[data-state='wire'] .mk-page {
+    background: color-mix(in srgb, var(--m-bg) 8%, transparent);
+    border-style: dashed;
+    border-color: var(--m-wire);
+    box-shadow: none;
+  }
+  .mock[data-state='wire'] .mk-chrome {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--m-wire);
+  }
+  .mock[data-state='wire'] .mk-grid {
+    opacity: 0.55;
+  }
+  .mock[data-state='wire'] .mk-grid line {
+    stroke-dashoffset: 0;
+  }
+
+  /* layers: an exploded view, each part on its own plane, labelled with its markup */
+  .mock[data-state='layers'] .mk-frame {
+    transform: rotateX(52deg) rotateZ(-32deg) scale(0.82);
+  }
+  .mock[data-state='layers'] .mk-part {
+    transform: translateZ(calc(var(--layer, 0) * 46px));
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45);
+  }
+  .mock[data-state='layers'] .mk-part[data-layer='0'] { --layer: 0; }
+  .mock[data-state='layers'] .mk-part[data-layer='1'] { --layer: 1; }
+  .mock[data-state='layers'] .mk-part[data-layer='2'] { --layer: 2; }
+  .mock[data-state='layers'] .mk-part[data-layer='3'] { --layer: 3; }
+  .mock[data-state='layers'] .mk-part[data-layer='4'] { --layer: 4; }
+  .mock[data-state='layers'] .mk-page {
+    box-shadow: 0 60px 90px -40px rgb(0 0 0 / 0.55);
+  }
+  .mock[data-state='layers'] .mk-code {
+    opacity: 1;
+  }
+  .mock[data-device='phone'] .mk-code,
+  .mock[data-device='tablet'] .mk-code {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mock *,
+    .mock {
+      transition: none !important;
+    }
+  }
+</style>

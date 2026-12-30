@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/home/Hero.astro';
+import Manifesto from '@/components/sections/home/Manifesto.astro';
+import SelectedWork from '@/components/sections/home/SelectedWork.astro';
+import Pillars from '@/components/sections/home/Pillars.astro';
+import Goals from '@/components/sections/home/Goals.astro';
+import FounderIntro from '@/components/sections/FounderIntro.astro';
+import PricingIntro from '@/components/sections/home/PricingIntro.astro';
+import Process from '@/components/sections/Process.astro';
+import Partnerships from '@/components/sections/home/Partnerships.astro';
+import InsightsList from '@/components/sections/InsightsList.astro';
+import Metamorphosis from '@/components/sections/home/Metamorphosis.astro';
+import KineticMarquee from '@/components/sections/KineticMarquee.astro';
+import { site } from '@/config/site';
+import { founderSchema } from '@/lib/seo/schema';
+---
+<BaseLayout
+  title={site.name}
+  description="Evolve by Ennie is an independent digital studio in Lagos designing websites, brands, SEO and business systems for ambitious businesses in Nigeria and worldwide. Beyond the expected."
+  jsonLd={[founderSchema()]}
+>
+  <Hero />
+  <KineticMarquee
+    label="Create. Transform. Evolve."
+    rows={[
+      { words: ['Create', 'Transform', 'Evolve'], speed: 1.1, style: 'sans' },
+      { words: ['Beyond the expected', 'Design', 'Technology', 'Strategy', 'Growth'], speed: -0.7, style: 'serif' },
+    ]}
+  />
+  <Manifesto />
+  <SelectedWork />
+  <Pillars />
+  <Goals />
+  <FounderIntro />
+  <PricingIntro />
+  <Process />
+  <Partnerships />
+  <InsightsList />
+  <KineticMarquee
+    label="Design. Technology. Strategy. Growth."
+    rows={[
+      { words: ['Design', 'Technology', 'Strategy', 'Growth'], speed: -1.3, style: 'sans' },
+      { words: ['Websites', 'Branding', 'SEO', 'Social', 'Email', 'Systems', 'Care', 'Strategy'], speed: 0.6, style: 'mono' },
+    ]}
+  />
+  <Metamorphosis />
+</BaseLayout>

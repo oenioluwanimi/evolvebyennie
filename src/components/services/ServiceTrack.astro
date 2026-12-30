@@ -1,0 +1,272 @@
+---
+/**
+ * A service page's opening act. The discipline's signature artwork is pinned behind the
+ * page while the headline, the problems it solves and the studio's approach scroll over it
+ * as glass panels. Scroll progress drives the artwork's story (layers separating, ink
+ * gathering, a mechanism opening, a tangle resolving), so each service reads differently.
+ */
+import PageHero from '@/components/ui/PageHero.astro';
+import type { ServiceCategory } from '@/types/catalogue';
+import { serviceArt, toneClass } from '@/config/art-direction';
+import WebBuild from './web/WebBuild.astro';
+
+interface Props {
+  c: ServiceCategory;
+  eyebrow: string;
+  crumbs: { name: string; href: string }[];
+}
+const { c, eyebrow, crumbs } = Astro.props;
+const d = serviceArt[c.id];
+// Website Development builds a real website behind the page instead of an abstract artwork.
+const build = c.id === 'websites';
+---
+<div class:list={['svc-track', toneClass(d.tone)]} data-art-track data-cursor-lens data-panels={d.panels} data-service={c.id}>
+  <div class="svc-sticky" aria-hidden="true">
+    {build ? <WebBuild /> : <canvas class="art-canvas" data-art={d.art} data-art-seed={String(c.index.charCodeAt(0))}></canvas>}
+    <div class="svc-scrim"></div>
+    <span class="svc-chapter">{d.chapter}</span>
+    {!build && <span class="svc-meta"><span>{c.index} · {d.figure}</span><span class="svc-hint">{d.hint}</span></span>}
+  </div>
+
+  <PageHero eyebrow={eyebrow} title={c.headline} accent={c.accent} lede={c.intro} crumbs={crumbs} layout={d.layout} backdrop scene={build ? 'build' : d.art}>
+    <slot />
+  </PageHero>
+
+  <section class="svc-story" aria-labelledby="story-title">
+    <div class="container svc-story-in">
+      <article class="svc-panel svc-panel-lead glass">
+        <p class="eyebrow"><span class="idx">(01)</span>The problem</p>
+        <h2 class="t-h3">Sound <span class="tone-2">familiar?</span></h2>
+        <ol role="list" class="svc-problems">
+          {c.problems.map((p, i) => <li><span class="num">{String(i + 1).padStart(2, '0')}</span><p>{p}</p></li>)}
+        </ol>
+      </article>
+      <header class="svc-panel svc-panel-head">
+        <p class="eyebrow"><span class="idx">(02)</span>How we approach it</p>
+        <h2 id="story-title" class="t-h2">What you can <span class="serif accent-color">expect.</span></h2>
+      </header>
+      {c.benefits.map((b, i) => (
+        <article class="svc-panel glass" style={`--k:${i}`}>
+          <span class="svc-n num">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="t-h4">{b.title}</h3>
+          <p>{b.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script>
+  // While the headline is on screen the artwork steps back so the type reads; it comes
+  // forward once the story panels (which carry their own glass) take over.
+  document.querySelectorAll<HTMLElement>('.svc-track').forEach((track) => {
+    const hero = track.querySelector('.page-hero');
+    if (!hero) return;
+    new IntersectionObserver(([en]) => track.classList.toggle('is-reading', Boolean(en?.isIntersecting)), { threshold: 0.35 }).observe(hero);
+  });
+</script>
+
+<style>
+  .svc-track {
+    position: relative;
+    isolation: isolate;
+    /* The pinned layer must end with the track, not drift over the next section. */
+    overflow: clip;
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+  .svc-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    margin-bottom: -100svh;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .svc-track > :global(.page-hero),
+  .svc-story {
+    position: relative;
+    z-index: 1;
+  }
+  .svc-sticky .art-canvas {
+    transition: opacity 1.1s var(--ease-out);
+  }
+  .svc-track.is-reading .svc-sticky .art-canvas {
+    opacity: 0.55;
+  }
+  .svc-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 32%, transparent 60%);
+    pointer-events: none;
+  }
+  [data-panels='right'] .svc-scrim {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 70%, transparent) 0%, transparent 40%, transparent 62%, color-mix(in srgb, var(--bg) 40%, transparent));
+  }
+  .svc-chapter {
+    position: absolute;
+    right: -0.04em;
+    bottom: -0.18em;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(6rem, 22vw, 22rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--line-strong);
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+  .svc-meta {
+    position: absolute;
+    right: clamp(1rem, 3vw, 2.5rem);
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    justify-items: end;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--fg-3);
+  }
+  .svc-hint {
+    color: var(--accent);
+  }
+
+  .svc-story {
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+  .svc-story-in {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: clamp(6rem, 30vh, 16rem);
+  }
+  .svc-panel {
+    grid-column: 1 / span 5;
+    display: grid;
+    gap: 0.85rem;
+    align-content: start;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 20px;
+  }
+  .svc-panel.glass {
+    background: color-mix(in srgb, var(--bg) 52%, transparent);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      var(--glass-shadow);
+  }
+  .svc-panel-lead {
+    grid-column: 1 / span 6;
+  }
+  .svc-panel-head {
+    padding-block: 0;
+    grid-column: 1 / span 8;
+  }
+  [data-panels='right'] .svc-panel {
+    grid-column: 8 / span 5;
+  }
+  [data-panels='right'] .svc-panel-lead {
+    grid-column: 7 / span 6;
+  }
+  [data-panels='right'] .svc-panel-head {
+    grid-column: 5 / span 8;
+    text-align: right;
+  }
+  [data-panels='alternate'] .svc-panel:nth-child(even) {
+    grid-column: 8 / span 5;
+  }
+  [data-panels='alternate'] .svc-panel-head {
+    grid-column: 3 / span 8 !important;
+    text-align: center;
+  }
+  .svc-panel p {
+    color: var(--fg-2);
+  }
+  .svc-n {
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .svc-problems li {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .svc-problems .num {
+    color: var(--accent);
+    font-size: 0.8rem;
+    padding-top: 0.25rem;
+  }
+  .svc-problems p {
+    font-family: var(--font-display);
+    font-size: clamp(1.02rem, 1.4vw, 1.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--fg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* Panels arrive on a spring as they enter, and tilt away as they leave. */
+      .svc-panel {
+        animation: svc-in linear both, svc-out linear both;
+        animation-timeline: view(), view();
+        animation-range: entry 0% cover 30%, exit 0% exit 100%;
+      }
+      .svc-chapter {
+        animation: svc-drift linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes svc-in {
+    from {
+      opacity: 0;
+      transform: perspective(900px) translateY(80px) rotateX(14deg) scale(0.94);
+      filter: blur(6px);
+    }
+    70% {
+      transform: perspective(900px) translateY(-6px) rotateX(-1deg) scale(1.005);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @keyframes svc-out {
+    to {
+      opacity: 0.2;
+      transform: perspective(900px) translateY(-40px) rotateX(-10deg) scale(0.97);
+    }
+  }
+  @keyframes svc-drift {
+    from { transform: translateX(8%); }
+    to { transform: translateX(-30%); }
+  }
+
+  @media (max-width: 960px) {
+    .svc-panel,
+    .svc-panel-lead,
+    .svc-panel-head,
+    [data-panels] .svc-panel,
+    [data-panels] .svc-panel:nth-child(even) {
+      grid-column: 1 / -1 !important;
+      text-align: left !important;
+    }
+    .svc-story-in {
+      row-gap: 40vh;
+    }
+    .svc-scrim {
+      background: linear-gradient(0deg, var(--bg) 5%, color-mix(in srgb, var(--bg) 45%, transparent) 50%, transparent) !important;
+    }
+    .svc-meta {
+      display: none;
+    }
+  }
+</style>

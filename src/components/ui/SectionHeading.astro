@@ -1,0 +1,59 @@
+---
+/**
+ * Editorial section heading: indexed eyebrow and a grotesk headline.
+ * `accent` continues the headline in a quieter tone. The Instrument Serif italic is reserved
+ * for a handful of deliberate moments (`accentStyle="serif"`) so it keeps its voice.
+ */
+interface Props {
+  eyebrow?: string;
+  index?: string;
+  title: string;
+  accent?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'h1' | 'h2' | 'h3';
+  lede?: string;
+  align?: 'start' | 'split';
+  id?: string;
+  accentStyle?: 'tone' | 'serif';
+}
+const { eyebrow, index, title, accent, as: Tag = 'h2', size = 'h2', lede, align = 'start', id, accentStyle = 'tone' } = Astro.props;
+---
+<div class:list={['section-heading', `sh-${align}`]}>
+  <div class="sh-main">
+    {eyebrow && <p class="eyebrow" data-reveal>{index && <span class="idx">({index})</span>}{eyebrow}</p>}
+    <Tag class={`t-${size} sh-title`} id={id} data-reveal="lines">
+      {title}{accent && <> <span class:list={[accentStyle === 'serif' ? 'serif accent-color' : 'tone-2']}>{accent}</span></>}
+    </Tag>
+  </div>
+  {lede && <p class="t-lead sh-lede" data-reveal data-reveal-delay="0.15">{lede}</p>}
+  <slot />
+</div>
+
+<style>
+  .section-heading {
+    display: grid;
+    gap: var(--space-m);
+    margin-bottom: var(--space-xl);
+  }
+  .sh-main {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .sh-title {
+    max-width: 18ch;
+  }
+  .sh-title .serif {
+    font-size: 1.04em;
+    letter-spacing: -0.02em;
+  }
+  .sh-split {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: end;
+    column-gap: var(--gutter);
+  }
+  @media (max-width: 860px) {
+    .sh-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

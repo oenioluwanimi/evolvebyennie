@@ -1,0 +1,159 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ServiceTrack from '@/components/services/ServiceTrack.astro';
+import PackageCompare from '@/components/services/PackageCompare.astro';
+import PriceList from '@/components/services/PriceList.astro';
+import Faq from '@/components/ui/Faq.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import ProjectCover from '@/components/portfolio/ProjectCover.astro';
+import Icon from '@/components/ui/Icon.astro';
+import WebBench from '@/components/services/web/WebBench.astro';
+import { categories, getCategory, categoryHref, pillars } from '@/data/services';
+import { packagesFor, servicesFor } from '@/lib/pricing/display';
+import { exclusions, pricingDisclaimer } from '@/config/commerce';
+import { breadcrumbSchema, serviceSchema, faqSchema } from '@/lib/seo/schema';
+import { projectStatusLabel } from '@/lib/projects';
+import type { CatalogueItem } from '@/types/catalogue';
+
+export function getStaticPaths() {
+  return categories.map((c) => ({ params: { slug: c.slug }, props: { id: c.id } }));
+}
+
+const c = getCategory(Astro.props.id);
+const pillar = pillars.find((p) => p.id === c.pillar)!;
+const packages = packagesFor(c.id);
+const services = servicesFor(c.id);
+const once = services.filter((s) => s.billing === 'once');
+const monthly = services.filter((s) => s.billing === 'monthly');
+
+// Group packages by their exclusive group (e.g. brand packages vs. creative subscriptions)
+const groups = new Map<string, CatalogueItem[]>();
+for (const p of packages) groups.set(p.group ?? p.id, [...(groups.get(p.group ?? p.id) ?? []), p]);
+const groupTitle: Record<string, string> = {
+  'website-grade': 'Website grades',
+  'seo-retainer': 'Monthly SEO programmes',
+  'brand-package': 'Brand packages',
+  'creative-subscription': 'Monthly creative subscriptions',
+  'social-retainer': 'Monthly social programmes',
+  'email-retainer': 'Monthly email programmes',
+  'care-plan': 'Monthly care plans',
+};
+
+const projects = (await getCollection('projects')).filter((p) => p.data.services.includes(c.id));
+const related = c.related.map(getCategory);
+const path = categoryHref(c);
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Services', href: '/services' },
+  { name: c.shortName, href: path },
+];
+---
+<BaseLayout
+  title={c.metaTitle}
+  description={c.metaDescription}
+  jsonLd={[breadcrumbSchema(crumbs), serviceSchema({ name: c.name, description: c.metaDescription, path, items: [...packages, ...services] }), faqSchema(c.faqs)]}
+>
+  <ServiceTrack c={c} eyebrow={`${c.index} — ${pillar.name}. ${c.name}`} crumbs={crumbs}>
+    <div class="hero-ctas">
+      <a href={`/start-a-project?service=${c.id}`} class="btn btn-signature" data-magnetic="0.25">Discuss your project <Icon name="arrow" class="btn-arrow" /></a>
+      <a href="#prices" class="btn btn-ghost">View prices</a>
+    </div>
+  </ServiceTrack>
+
+  {c.id === 'websites' && <WebBench />}
+
+  <section id="prices" class="section prices" aria-labelledby="prices-title">
+    <div class="container">
+      <div class="pr-head">
+        <p class="eyebrow" data-reveal><span class="idx">(03)</span>Packages & prices</p>
+        <h2 id="prices-title" class="t-h2" data-reveal="lines">{c.packagesTitle ?? 'Services'} <span class="tone-2">& starting prices.</span></h2>
+        <p class="t-muted pr-note" data-reveal>{pricingDisclaimer}</p>
+      </div>
+      <div class="pr-stack">
+        {[...groups.entries()].map(([g, items]) => <PackageCompare items={items} title={groupTitle[g] ?? 'Packages'} />)}
+        {once.length > 0 && <PriceList items={once} title={packages.length ? 'Individual services & add-ons' : 'Services'} caption="One-time fees" />}
+        {monthly.length > 0 && <PriceList items={monthly} title="Ongoing services" caption="Monthly fees" />}
+        <div class="notice pr-excl">
+          <div>
+            {c.notes && <ul role="list" class="pr-notes">{c.notes.map((n) => <li><strong>{n}</strong></li>)}</ul>}
+            <p>Not included in any price: {exclusions.join(', ').toLowerCase()}.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section steps tone-inverse" aria-labelledby="steps-title">
+    <div class="container">
+      <p class="eyebrow" data-reveal><span class="idx">(04)</span>Process</p>
+      <h2 id="steps-title" class="t-h2" data-reveal="lines">How it <span class="tone-2">unfolds.</span></h2>
+      <ol role="list" class="st-list" data-reveal="stagger" style={`--n:${c.process.length}`}>
+        {c.process.map((s, i) => (
+          <li><span class="st-n num">{String(i + 1).padStart(2, '0')}</span><h3 class="t-h4">{s.title}</h3><p>{s.body}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {projects.length > 0 && (
+    <section class="section rel-work" aria-labelledby="relwork-title">
+      <div class="container">
+        <p class="eyebrow" data-reveal><span class="idx">(05)</span>Related work</p>
+        <h2 id="relwork-title" class="t-h3 rw-title" data-reveal>Projects involving {c.shortName.toLowerCase()}</h2>
+        <ul role="list" class="rw-grid">
+          {projects.map((p) => (
+            <li data-reveal>
+              <a href={`/work/${p.id}`} class="rw-item" data-cursor="View project">
+                <ProjectCover title={p.data.title} palette={p.data.palette} motif={p.data.motif} cover={p.data.cover} parallax={false} label={false} />
+                <span class="rw-name">{p.data.title}</span>
+                <span class="status">{projectStatusLabel(p.data.status)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <Faq faqs={c.faqs} index="06" />
+
+  <section class="section-tight related" aria-labelledby="related-title">
+    <div class="container">
+      <h2 id="related-title" class="eyebrow">Often paired with</h2>
+      <ul role="list" class="rl-list">
+        {related.map((r) => (
+          <li><a href={categoryHref(r)} class="rl-item"><span class="rl-idx">{r.index}</span><span class="rl-name">{r.name}</span><Icon name="arrow" /></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <FinalCta title="Ready when" accent="you are." />
+</BaseLayout>
+
+<style>
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .pr-head { display: grid; gap: 1rem; margin-bottom: var(--space-xl); }
+  .pr-note { max-width: 60ch; font-size: var(--fs-small); }
+  .pr-stack { display: grid; gap: var(--space-xl); }
+  .pr-notes { display: grid; gap: 0.35rem; margin-bottom: 0.6rem; }
+  .st-list { margin-top: var(--space-xl); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--gutter); }
+  .st-list li { display: grid; gap: 0.6rem; align-content: start; padding-top: 1.25rem; border-top: 1px solid var(--line-strong); }
+  .st-n { font-size: 2.5rem; color: var(--accent); line-height: 1; }
+  .st-list p { color: var(--fg-2); font-size: 0.9rem; }
+  .rw-title { margin: 1rem 0 2rem; }
+  .rw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--gutter); }
+  .rw-item { display: grid; gap: 0.75rem; text-decoration: none; }
+  .rw-name { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: -0.03em; }
+  .rl-list { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+  .rl-item { display: grid; grid-template-columns: 1.5rem 1fr auto; gap: 1rem; align-items: center; padding: 1.4rem 1rem 1.4rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .rl-idx { color: var(--accent); font-family: var(--font-display); font-size: 0.8rem; }
+  .rl-name { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: -0.02em; }
+  .rl-item:hover .rl-name { color: var(--accent); }
+  @media (max-width: 960px) {
+    .st-list { grid-template-columns: 1fr 1fr; }
+    .rl-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) { .st-list { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,65 @@
+---
+import FounderPortrait from '@/components/brand/FounderPortrait.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site } from '@/config/site';
+interface Props { index?: string; showLink?: boolean }
+const { index = '05', showLink = true } = Astro.props;
+---
+<section class="section founder tone-inverse" aria-labelledby="founder-title">
+  <div class="container grid founder-grid">
+    <div class="f-photo" data-reveal="clip">
+      <FounderPortrait />
+    </div>
+    <div class="f-copy">
+      <p class="eyebrow" data-reveal><span class="idx">({index})</span>The person behind the studio</p>
+      <h2 id="founder-title" class="t-h2" data-reveal="lines">Design that understands how a business <span class="serif accent-color">actually runs.</span></h2>
+      <p class="f-quote" data-reveal>{site.founder.statement}</p>
+      <div class="f-sign" data-reveal>
+        <p class="t-subtle t-small">Founded by</p>
+        <p class="f-name">{site.founder.name}</p>
+        <p class="t-subtle t-small">{site.founder.role}</p>
+      </div>
+      <p class="t-muted f-body" data-reveal>{site.founder.intro}</p>
+      {showLink && <a class="link link-underlined" href="/about" data-reveal>Read the studio story <Icon name="arrow" /></a>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .founder-grid {
+    align-items: center;
+    row-gap: var(--space-l);
+  }
+  .f-photo {
+    grid-column: 1 / 6;
+  }
+  .f-copy {
+    grid-column: 7 / -1;
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .f-quote {
+    font-family: var(--font-serif);
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    line-height: 1.25;
+    color: var(--fg);
+  }
+  .f-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.5rem;
+  }
+  .f-body {
+    max-width: 52ch;
+  }
+  @media (max-width: 860px) {
+    .f-photo,
+    .f-copy {
+      grid-column: 1 / -1;
+    }
+    .f-photo {
+      max-width: 420px;
+    }
+  }
+</style>

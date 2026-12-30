@@ -1,0 +1,279 @@
+---
+/**
+ * Inner-page opener, set as an editorial spread: breadcrumbs, a full-measure headline
+ * (second clause in a quieter tone), then a hairline rule with the section label on the
+ * left and the lede plus any actions on the right.
+ *
+ * Each page art-directs its opener:
+ *   art     — a generative scene (see scripts/art/scenes.ts) drawn behind the type
+ *   tone    — the environment: base, inverse, signature (oxblood), silver or rose
+ *   layout  — spread (editorial), stage (tall, type anchored low) or centre
+ *
+ * The headline assembles from fragments: each letter arrives from its own offset and
+ * settles. The full text stays in one visually hidden run for assistive technology; the
+ * animated letters are presentation only. The entrance waits while a page transition
+ * still covers the screen, so it plays in view.
+ */
+import Breadcrumbs from './Breadcrumbs.astro';
+import type { ArtKind } from '@/scripts/art/scenes';
+interface Props {
+  title: string;
+  accent?: string;
+  lede?: string;
+  eyebrow?: string;
+  crumbs?: { name: string; href: string }[];
+  size?: 'display' | 'h1';
+  accentStyle?: 'tone' | 'serif';
+  art?: ArtKind;
+  tone?: 'base' | 'inverse' | 'signature' | 'silver' | 'rose';
+  layout?: 'spread' | 'stage' | 'centre';
+  /** Extra marker for page-specific styling and transitions. */
+  scene?: string;
+  /** The artwork is drawn by an enclosing track (e.g. a service page's sticky scene). */
+  backdrop?: boolean;
+}
+const { title, accent, lede, eyebrow, crumbs = [], size = 'display', accentStyle = 'tone', art, tone = 'base', layout = 'spread', scene, backdrop = false } = Astro.props;
+const label = eyebrow;
+
+// Deterministic per-letter offsets so the fragment entrance is stable between renders.
+let n = 0;
+const hash = (k: number) => {
+  const x = Math.sin(k * 127.1 + title.length * 3.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const split = (text: string) =>
+  text.split(' ').map((word) => ({
+    chars: Array.from(word).map((ch) => {
+      const i = n++;
+      return {
+        ch,
+        style: `--i:${i};--fx:${((hash(i) - 0.5) * 2.4).toFixed(2)}em;--fy:${((hash(i + 99) - 0.35) * 1.6).toFixed(2)}em;--fr:${((hash(i + 7) - 0.5) * 70).toFixed(0)}deg`,
+      };
+    }),
+  }));
+const titleWords = split(title);
+const accentWords = accent ? split(accent) : [];
+const total = n;
+const toneClass = tone === 'base' ? '' : `tone-${tone}`;
+---
+<section class:list={['page-hero', toneClass, `ph-${layout}`, { 'has-art': art || backdrop, 'is-backdrop': backdrop }]} data-hero-scene={scene ?? art} data-cursor-lens={art || backdrop ? '' : undefined} style={`--ph-total:${total}`}>
+  {!backdrop && <div class="ph-atmos" aria-hidden="true"></div>}
+  {art && (
+    <div class="ph-art" aria-hidden="true">
+      <canvas class="art-canvas" data-art={art}></canvas>
+    </div>
+  )}
+  <div class="container ph-inner">
+    {crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
+    <h1 class:list={['ph-title', size === 'display' ? 't-display' : 't-h1']}>
+      <span class="visually-hidden">{title}{accent && ` ${accent}`}</span>
+      <span class="ph-chars" aria-hidden="true">
+        {titleWords.map((w, i) => (
+          <>{i > 0 && ' '}<span class="ph-word">{w.chars.map((c) => <span class="ph-char" style={c.style}>{c.ch}</span>)}</span></>
+        ))}
+        {accentWords.length > 0 && (
+          <>{' '}<span class:list={['ph-accent', accentStyle === 'serif' ? 'serif accent-color' : 'tone-2']}>
+            {accentWords.map((w, i) => (
+              <>{i > 0 && ' '}<span class="ph-word">{w.chars.map((c) => <span class="ph-char" style={c.style}>{c.ch}</span>)}</span></>
+            ))}
+          </span></>
+        )}
+      </span>
+    </h1>
+    <div class="ph-foot">
+      {label && <p class="eyebrow no-rule ph-label ph-in" style="--d:.25s">{label}</p>}
+      <div class="ph-copy">
+        {lede && <p class="t-lead ph-in" style="--d:.35s">{lede}</p>}
+        <div class="ph-slot ph-in" style="--d:.45s"><slot /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    padding-top: calc(var(--header-h) + clamp(3rem, 8vw, 7rem));
+    padding-bottom: var(--space-xl);
+    overflow: clip;
+    isolation: isolate;
+  }
+  .ph-atmos {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(55% 70% at 85% 0%, color-mix(in srgb, var(--signature) 38%, transparent), transparent 70%);
+  }
+  :global([data-theme='light']) .ph-atmos,
+  .tone-silver .ph-atmos,
+  .tone-rose .ph-atmos {
+    opacity: 0.45;
+  }
+  .tone-signature .ph-atmos {
+    background: radial-gradient(60% 80% at 80% 10%, color-mix(in srgb, var(--c-oxblood-400) 45%, transparent), transparent 70%);
+  }
+
+  /* Art layer: full-bleed, with a scrim so type on the left always reads. */
+  .ph-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .ph-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 30%, transparent 62%);
+    pointer-events: none;
+  }
+  .has-art.ph-spread,
+  .has-art.ph-stage {
+    min-height: min(100svh, 62rem);
+    display: flex;
+    flex-direction: column;
+  }
+  .has-art .ph-inner {
+    position: relative;
+    margin-top: auto;
+  }
+  .ph-stage {
+    padding-top: calc(var(--header-h) + 2rem);
+  }
+  .ph-stage .ph-title {
+    max-width: 14ch;
+    font-size: clamp(3rem, 9vw, 9.5rem);
+    line-height: 0.92;
+  }
+  .ph-centre {
+    text-align: center;
+  }
+  .ph-centre .ph-title {
+    margin-inline: auto;
+  }
+  .ph-centre .ph-art::after {
+    background: radial-gradient(50% 55% at 50% 55%, color-mix(in srgb, var(--bg) 82%, transparent), transparent 100%);
+  }
+  .ph-centre .ph-foot {
+    display: flex;
+    justify-content: center;
+  }
+  .ph-centre .ph-copy {
+    justify-items: center;
+  }
+  .ph-centre :global(.breadcrumbs ol) {
+    justify-content: center;
+  }
+
+  .ph-title {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+  .ph-title .serif {
+    letter-spacing: -0.02em;
+  }
+  .ph-chars {
+    display: inline;
+  }
+  .ph-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .ph-accent {
+    display: inline;
+  }
+  .ph-char {
+    display: inline-block;
+  }
+  .ph-foot {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 1.5rem;
+  }
+  .ph-label {
+    grid-column: 1 / 6;
+    align-self: start;
+    padding-top: 0.6em;
+  }
+  .ph-copy {
+    grid-column: 7 / -1;
+    display: grid;
+    gap: 1.75rem;
+    justify-items: start;
+  }
+  .ph-copy .t-lead {
+    max-width: 44ch;
+  }
+  .ph-slot:empty {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    .ph-label,
+    .ph-copy {
+      grid-column: 1 / -1;
+    }
+    .ph-art {
+      opacity: 0.6;
+    }
+    .ph-art::after {
+      background: linear-gradient(0deg, var(--bg) 8%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, transparent);
+    }
+    .has-art.ph-spread,
+    .has-art.ph-stage {
+      min-height: min(92svh, 52rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Fragments → word: each letter flies in from its own offset and settles. */
+    .ph-char {
+      animation: ph-frag 1.05s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 22ms + 80ms) both;
+    }
+    .ph-in {
+      animation: ph-fade 0.9s var(--ease-out) calc(var(--d, 0s) + min(var(--ph-total) * 22ms, 0.6s)) both;
+    }
+    .ph-art {
+      animation: ph-art-in 1.6s var(--ease-out) 0.1s both;
+    }
+    /* Hold the entrance while a page transition still covers the screen. */
+    :global(html.pt-cover) .ph-char,
+    :global(html.pt-cover) .ph-in,
+    :global(html.pt-cover) .ph-art {
+      animation-play-state: paused;
+    }
+    @supports (animation-timeline: view()) {
+      /* Leaving the opener: the art sinks and the headline loosens apart. */
+      .has-art .ph-art {
+        animation:
+          ph-art-in 1.6s var(--ease-out) 0.1s both,
+          ph-art-exit linear both;
+        animation-timeline: auto, view();
+        animation-range: normal, exit 0% exit 100%;
+      }
+    }
+  }
+  @keyframes ph-frag {
+    from {
+      opacity: 0;
+      transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(0.6);
+      filter: blur(8px);
+    }
+    55% {
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+  @keyframes ph-fade {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes ph-art-in {
+    from { opacity: 0; transform: scale(1.06); }
+  }
+  @keyframes ph-art-exit {
+    to { transform: translateY(18%) scale(0.96); opacity: 0.2; }
+  }
+</style>

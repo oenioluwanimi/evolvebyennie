@@ -1,0 +1,294 @@
+---
+/**
+ * Editorial project index. Large set titles, quiet metadata, and — on devices with a fine
+ * pointer — a single preview card that follows the pointer on a damped spring, leans into
+ * horizontal movement and wipes between covers as you move from row to row. Touch devices
+ * get an inline thumbnail instead; reduced motion gets a still preview.
+ */
+import type { CollectionEntry } from 'astro:content';
+import ProjectCover from '@/components/portfolio/ProjectCover.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { projectStatusLabel } from '@/lib/projects';
+import { getCategory } from '@/data/services';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { projects, headingLevel: H = 'h3' } = Astro.props;
+---
+<div class="wx" data-work-index>
+  <ol role="list" class="wx-list">
+    {projects.map((p, i) => (
+      <li class="wx-item" data-reveal>
+        <a href={`/work/${p.id}`} class="wx-link" data-cursor="View project" data-wx-row={i}>
+          <span class="wx-n num">{String(i + 1).padStart(2, '0')}</span>
+          <H class="wx-title">{p.data.title}</H>
+          <span class="wx-meta">
+            <span>{p.data.industry}</span>
+            <span class="t-subtle">{p.data.services.map((s) => getCategory(s as Parameters<typeof getCategory>[0]).shortName).join(' · ')}</span>
+          </span>
+          <span class="wx-end">
+            <span class="status">{projectStatusLabel(p.data.status)}</span>
+            <Icon name="arrow-up-right" class="wx-arrow" />
+          </span>
+          <span class="wx-thumb" aria-hidden="true">
+            <ProjectCover title={p.data.title} palette={p.data.palette} motif={p.data.motif} cover={p.data.cover} parallax={false} label={false} />
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+
+  <div class="wx-float" aria-hidden="true" data-wx-float>
+    <div class="wx-float-inner" data-wx-card>
+      {projects.map((p, i) => (
+        <div class="wx-slide" data-wx-slide={i}>
+          <ProjectCover title={p.data.title} palette={p.data.palette} motif={p.data.motif} cover={p.data.cover} parallax={false} label={false} />
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .wx {
+    position: relative;
+  }
+  .wx-list {
+    border-top: 1px solid var(--line-strong);
+  }
+  .wx-link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1.5fr) minmax(0, 1fr) auto;
+    gap: 1rem var(--gutter);
+    align-items: center;
+    padding: clamp(1.4rem, 2.6vw, 2.5rem) 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .wx-n {
+    align-self: start;
+    padding-top: 0.6em;
+    font-size: 0.8rem;
+    color: var(--fg-3);
+  }
+  .wx-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6.4vw, 6.5rem);
+    font-weight: 500;
+    letter-spacing: -0.055em;
+    line-height: 0.92;
+    transition: transform 0.7s var(--ease-evolve), color var(--dur-base);
+  }
+  .wx-meta {
+    display: grid;
+    gap: 0.25rem;
+    font-size: var(--fs-small);
+    color: var(--fg-2);
+  }
+  .wx-end {
+    display: grid;
+    justify-items: end;
+    gap: 0.9rem;
+  }
+  .wx-end :global(.wx-arrow) {
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--fg-3);
+    transition: transform 0.5s var(--ease-evolve), color var(--dur-fast);
+  }
+  /* Rows dim around the one in focus, so the eye settles on a single project. */
+  .wx-list:hover .wx-link:not(:hover) .wx-title {
+    color: var(--fg-3);
+  }
+  .wx-link:hover .wx-title,
+  .wx-link:focus-visible .wx-title {
+    transform: translateX(clamp(0.5rem, 1.4vw, 1.5rem));
+  }
+  .wx-link:hover :global(.wx-arrow) {
+    color: var(--accent);
+    transform: translate(3px, -3px);
+  }
+  .wx-thumb {
+    display: none;
+  }
+
+  /* Floating preview — fine pointers only, positioned by script. */
+  .wx-float {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    width: clamp(260px, 24vw, 400px);
+    aspect-ratio: 4 / 3;
+    pointer-events: none;
+    display: none;
+  }
+  .wx-float-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.55);
+    clip-path: inset(50% 50% 50% 50% round var(--radius-s));
+    transition: clip-path 0.65s var(--ease-evolve);
+  }
+  .wx-float.is-on .wx-float-inner {
+    clip-path: inset(0 0 0 0 round var(--radius-s));
+  }
+  .wx-slide {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.7s var(--ease-evolve);
+  }
+  .wx-slide.is-active {
+    clip-path: inset(0 0 0 0);
+    z-index: 1;
+  }
+  .wx-slide :global(.cover) {
+    height: 100%;
+  }
+  .wx-slide :global(.cover svg),
+  .wx-slide :global(.cover img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (hover: hover) and (pointer: fine) and (min-width: 861px) {
+    :global(html.js) .wx-float {
+      display: block;
+    }
+  }
+
+  /* Touch and narrow screens: inline thumbnails. */
+  @media (hover: none), (max-width: 860px) {
+    .wx-link {
+      grid-template-columns: 2rem minmax(0, 1fr) 30%;
+      align-items: start;
+    }
+    .wx-meta {
+      grid-column: 2;
+    }
+    .wx-end {
+      grid-column: 2;
+      justify-items: start;
+    }
+    .wx-end :global(.wx-arrow) {
+      display: none;
+    }
+    .wx-thumb {
+      display: block;
+      grid-column: 3;
+      grid-row: 1 / span 3;
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      border-radius: var(--radius-s);
+    }
+    .wx-thumb :global(.cover),
+    .wx-thumb :global(.cover svg) {
+      height: 100%;
+    }
+  }
+</style>
+
+<script>
+  /*
+   * Floating preview. Its position follows the pointer on a critically-damped-ish spring
+   * (same family as the cursor), and it leans into horizontal velocity so it feels held
+   * rather than pinned. Paused entirely while the pointer is outside the list.
+   */
+  import { createDisplace } from '@/scripts/displace';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 861px)');
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-work-index]')) {
+    const float = root.querySelector<HTMLElement>('[data-wx-float]');
+    const card = root.querySelector<HTMLElement>('[data-wx-card]');
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-wx-slide]'));
+    const list = root.querySelector<HTMLElement>('.wx-list');
+    if (!float || !card || !list) continue;
+
+    const pos = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
+    // The card liquefies with its own speed — fast moves ripple, rest is crisp.
+    const liquid = reduce ? null : createDisplace(card, 40);
+    let raf = 0;
+    let active = -1;
+    const STIFF = 0.09;
+    const DAMP = 0.78;
+
+    const place = () => {
+      const w = float.offsetWidth;
+      const h = float.offsetHeight;
+      const tilt = reduce ? 0 : Math.max(-8, Math.min(8, pos.vx * 0.35));
+      float.style.transform = `translate3d(${pos.x - w / 2}px, ${pos.y - h / 2}px, 0) rotate(${tilt}deg)`;
+    };
+
+    const tick = () => {
+      raf = 0;
+      pos.vx = (pos.vx + (pos.tx - pos.x) * STIFF) * DAMP;
+      pos.vy = (pos.vy + (pos.ty - pos.y) * STIFF) * DAMP;
+      pos.x += pos.vx;
+      pos.y += pos.vy;
+      place();
+      liquid?.set(Math.hypot(pos.vx, pos.vy) / 45);
+      if (Math.abs(pos.vx) + Math.abs(pos.vy) > 0.05 || Math.abs(pos.tx - pos.x) > 0.5) raf = requestAnimationFrame(tick);
+      else liquid?.set(0);
+    };
+
+    const show = (i: number) => {
+      if (i === active) return;
+      active = i;
+      slides.forEach((s, j) => s.classList.toggle('is-active', j === i));
+      float.classList.add('is-on');
+    };
+
+    list.addEventListener('pointerenter', (e) => {
+      if (!fine.matches) return;
+      // Start from the pointer so the card does not fly in from the corner.
+      pos.x = pos.tx = e.clientX + (reduce ? 0 : 60);
+      pos.y = pos.ty = e.clientY;
+      place();
+    });
+    list.addEventListener('pointermove', (e) => {
+      if (!fine.matches) return;
+      const row = (e.target as Element).closest<HTMLElement>('[data-wx-row]');
+      if (row) show(Number(row.dataset.wxRow));
+      if (reduce) {
+        // Still preview: parked beside the row, no following.
+        const r = row?.getBoundingClientRect();
+        if (r) {
+          pos.x = pos.tx = r.left + r.width * 0.62;
+          pos.y = pos.ty = r.top + r.height / 2;
+          place();
+        }
+        return;
+      }
+      pos.tx = e.clientX + 60;
+      pos.ty = e.clientY;
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    list.addEventListener('pointerleave', () => hide());
+    // Keyboard users get the same preview on focus.
+    list.addEventListener('focusin', (e) => {
+      if (!fine.matches) return;
+      const row = (e.target as Element).closest<HTMLElement>('[data-wx-row]');
+      if (!row) return;
+      const r = row.getBoundingClientRect();
+      pos.x = pos.tx = r.left + r.width * 0.62;
+      pos.y = pos.ty = r.top + r.height / 2;
+      place();
+      show(Number(row.dataset.wxRow));
+    });
+    const hide = () => {
+      float.classList.remove('is-on');
+      active = -1;
+    };
+    list.addEventListener('focusout', hide);
+    window.addEventListener('scroll', hide, { passive: true });
+  }
+</script>

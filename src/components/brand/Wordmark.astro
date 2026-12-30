@@ -1,0 +1,61 @@
+---
+/**
+ * Typographic wordmark: "evolve." set in Space Grotesk with a signature dot,
+ * and "by ennie" as a refined serif signature.
+ * variant: full (wordmark + signature) | compact (monogram-like "e.") | wordmark (no signature)
+ */
+import { site } from '@/config/site';
+interface Props { variant?: 'full' | 'compact' | 'wordmark'; class?: string; size?: 'sm' | 'md' | 'lg' | 'xl' }
+const { variant = 'full', class: className, size = 'md' } = Astro.props;
+---
+<span class:list={['wordmark', `wm-${size}`, `wm-${variant}`, className]}>
+  <span class="wm-word" aria-hidden="true">{variant === 'compact' ? site.wordmark.charAt(0) : site.wordmark}<span class="wm-dot"></span></span>
+  {variant === 'full' && <span class="wm-sig" aria-hidden="true">{site.signature}</span>}
+  <span class="visually-hidden">{site.name}</span>
+</span>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+    line-height: 1;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+  .wm-word {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.065em;
+    font-size: var(--_s);
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .wm-dot {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-left: 0.06em;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width var(--dur-base) var(--ease-evolve);
+  }
+  :global(a:hover) > .wordmark .wm-dot,
+  .wordmark:hover .wm-dot {
+    width: 0.55em;
+  }
+  .wm-sig {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: calc(var(--_s) * 0.46);
+    letter-spacing: 0;
+    color: var(--fg-2);
+    transform: translateY(-0.05em);
+  }
+  .wm-sm { --_s: 1.35rem; }
+  .wm-md { --_s: 1.7rem; }
+  .wm-lg { --_s: clamp(2.5rem, 5vw, 4rem); }
+  .wm-xl { --_s: clamp(4rem, 17vw, 17rem); }
+  .wm-xl .wm-sig { font-size: calc(var(--_s) * 0.16); }
+  .wm-xl { gap: 0.15em; }
+</style>

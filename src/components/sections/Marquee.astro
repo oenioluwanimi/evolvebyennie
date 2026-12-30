@@ -1,0 +1,48 @@
+---
+/** Capabilities marquee — restrained, pausable on hover, static under reduced motion. */
+import { capabilities } from '@/data/studio';
+interface Props { words?: string[]; label?: string }
+const { words = capabilities.slice(0, 4), label = 'Capabilities' } = Astro.props;
+---
+<section class="marquee-section" aria-label={label}>
+  <p class="visually-hidden">{words.join(', ')}</p>
+  <div class="marquee" aria-hidden="true">
+    {[0, 1].map((n) => (
+      <div class="marquee-track" aria-hidden={n === 1 ? 'true' : undefined}>
+        {[...words, ...words].map((w, i) => (
+          <span class:list={['mq-word', { quiet: i % 2 === 1 }]}>
+            {w}
+            <svg class="mq-sep" viewBox="0 0 64 64"><path d="M13.5 33.5H50.5C50.5 21.8 42.3 13.5 31.9 13.5C20.9 13.5 13.5 22 13.5 32.3C13.5 42.9 21.2 50.5 32 50.5C39.2 50.5 44.2 47.4 47.4 42.6" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" /></svg>
+          </span>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .marquee-section {
+    padding-block: clamp(1.5rem, 3vw, 2.75rem);
+    border-block: 1px solid var(--line);
+  }
+  .mq-word {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    padding-right: clamp(1.5rem, 3vw, 3rem);
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5.6vw, 5.5rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .mq-word.quiet {
+    color: var(--fg-3);
+  }
+  .mq-sep {
+    width: 0.42em;
+    height: 0.42em;
+    color: var(--accent);
+    flex: none;
+  }
+</style>

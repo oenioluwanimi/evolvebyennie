@@ -1,0 +1,34 @@
+/* The Lab — shared experiment styles (imported by /lab only). */
+.lab-controls { display: grid; gap: 0.9rem; margin-top: 1.25rem; }
+.lab-controls-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+.lab-controls label { display: grid; gap: 0.5rem; font-size: 0.85rem; color: var(--fg-2); }
+.lab-controls label > span { display: flex; justify-content: space-between; gap: 1rem; }
+.lab-controls output { font-family: var(--font-display); color: var(--fg); font-variant-numeric: tabular-nums; }
+.lab-controls p { grid-column: 1 / -1; max-width: 60ch; }
+.lab-controls input[type='range'] { width: 100%; accent-color: var(--accent); }
+
+/* 01 Kinetic */
+.lk-stage { display: grid; place-items: center; min-height: clamp(220px, 34vw, 420px); border: 1px solid var(--line); border-radius: var(--radius-s); overflow: hidden; touch-action: pan-y; background: radial-gradient(70% 70% at 50% 60%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 70%); }
+.lk-word { font-family: var(--font-display); font-size: clamp(4.5rem, 17vw, 15rem); line-height: 1; letter-spacing: -0.06em; user-select: none; white-space: nowrap; }
+.lk-word [data-glyph] { display: inline-block; font-variation-settings: 'wght' 400; will-change: font-variation-settings, transform; }
+.lk-dot { color: var(--accent); }
+
+
+/* 03 Glass */
+.lg-stage { position: relative; border: 1px solid var(--line); min-height: clamp(280px, 34vw, 440px); border-radius: var(--radius-s); overflow: hidden; background: var(--c-obsidian); touch-action: pan-y; }
+.lg-field { position: absolute; inset: 0; }
+.lg-field span { position: absolute; border-radius: 50%; filter: blur(2px); animation: lg-drift 14s ease-in-out infinite alternate; }
+.lg-field span:nth-child(1) { width: 46%; aspect-ratio: 1; left: 6%; top: 10%; background: var(--c-oxblood); }
+.lg-field span:nth-child(2) { width: 30%; aspect-ratio: 1; right: 10%; top: 30%; background: var(--c-rose); animation-duration: 11s; animation-delay: -4s; }
+.lg-field span:nth-child(3) { width: 22%; aspect-ratio: 1; left: 42%; bottom: -6%; background: var(--c-silver); animation-duration: 17s; }
+.lg-field p { position: absolute; inset: auto 0 12% 0; font-family: var(--font-serif); font-style: italic; font-size: clamp(2rem, 6vw, 5rem); white-space: nowrap; color: var(--c-ivory); opacity: 0.9; animation: lg-slide 30s linear infinite; }
+.lg-lens { position: absolute; left: 50%; top: 50%; width: clamp(150px, 22vw, 260px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: 1px solid rgb(245 241 232 / 0.35); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 30px 60px -20px rgb(0 0 0 / 0.6); display: grid; place-items: center; }
+.lg-label { font-family: var(--font-display); font-weight: 500; font-size: 1.5rem; letter-spacing: -0.04em; color: var(--c-ivory); }
+@keyframes lg-drift { to { transform: translate(12%, -10%) scale(1.12); } }
+@keyframes lg-slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .lg-field span, .lg-field p { animation: none; } }
+
+/* Shared toggle buttons for the experiments */
+.lab-btn { padding: 0.5rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fg-2); font-family: var(--font-display); font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: background-color var(--dur-base), color var(--dur-base), border-color var(--dur-base); }
+.lab-btn:hover { color: var(--fg); border-color: var(--fg-3); }
+.lab-btn[aria-pressed='true'] { background: var(--fg); color: var(--bg); border-color: var(--fg); }

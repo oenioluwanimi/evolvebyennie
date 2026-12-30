@@ -1,0 +1,70 @@
+---
+/** Lab 02 — Material studio: the hero sculpture to turn, morph and re-finish (scripts/lab/material.ts). */
+const forms = [['letter', 'The e'], ['cube', 'Cube'], ['heart', 'Heart'], ['butterfly', 'Butterfly'], ['ribbon', 'Ribbon'], ['knot', 'Knot']] as const;
+const finishes = [['chrome', 'Liquid chrome'], ['lacquer', 'Oxblood lacquer'], ['rose', 'Rose metal'], ['glass', 'Glass']] as const;
+---
+<div class="ms" data-material>
+  <canvas class="ms-canvas" data-material-canvas data-cursor="Drag" role="img" aria-label="The Evolve sculpture, which you can rotate, morph and re-finish."></canvas>
+  <div class="ms-ui">
+    <div class="ms-group" role="group" aria-label="Form">
+      {forms.map(([id, label], i) => <button type="button" class="lab-btn" data-form={id} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+    </div>
+    <div class="ms-group" role="group" aria-label="Finish">
+      {finishes.map(([id, label], i) => <button type="button" class="lab-btn" data-finish={id} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+    </div>
+  </div>
+  <noscript><p class="notice">This experiment needs JavaScript and WebGL.</p></noscript>
+</div>
+<script>
+  import { THEME_EVENT } from '@/scripts/theme';
+  const root = document.querySelector<HTMLElement>('[data-material]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-material-canvas]');
+  const webgl = (() => { try { return Boolean(document.createElement('canvas').getContext('webgl2')); } catch { return false; } })();
+  if (root && canvas && webgl) {
+    new IntersectionObserver(async ([en], obs) => {
+      if (!en?.isIntersecting) return;
+      obs.disconnect();
+      const { createMaterialStudio } = await import('@/scripts/lab/material');
+      const bg = () => getComputedStyle(root).getPropertyValue('--bg').trim() || '#111113';
+      const s = createMaterialStudio(canvas, bg());
+      const press = (attr: string, value: string) =>
+        root.querySelectorAll<HTMLButtonElement>(`[${attr}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === value)));
+      root.querySelectorAll<HTMLButtonElement>('[data-form]').forEach((b) => b.addEventListener('click', () => {
+        s.setForm(b.dataset.form as 'letter');
+        press('data-form', b.dataset.form!);
+      }));
+      root.querySelectorAll<HTMLButtonElement>('[data-finish]').forEach((b) => b.addEventListener('click', () => {
+        s.setFinish(b.dataset.finish as 'chrome');
+        press('data-finish', b.dataset.finish!);
+      }));
+      window.addEventListener(THEME_EVENT, () => requestAnimationFrame(() => s.setBackground(bg())));
+    }, { rootMargin: '200px' }).observe(root);
+  } else root?.classList.add('is-static');
+</script>
+<style>
+  .ms {
+    display: grid;
+    gap: 1rem;
+  }
+  .ms-canvas {
+    width: 100%;
+    height: clamp(22rem, 60vh, 38rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    touch-action: none;
+    cursor: grab;
+  }
+  .ms-canvas:global(.is-grabbing) {
+    cursor: grabbing;
+  }
+  .ms-ui {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+  .ms-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+</style>

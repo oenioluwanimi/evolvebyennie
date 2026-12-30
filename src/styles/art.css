@@ -1,0 +1,119 @@
+/* ───────────────────────────────────────────────────────────
+   Art environments. Generative scenes read their inks from these properties, so one
+   scene renders correctly on every tone and theme. Two extra page tones widen the palette
+   beyond black and ivory: liquid silver and dusty rose.
+   ─────────────────────────────────────────────────────────── */
+
+:root {
+  --art-a: var(--c-silver);
+  --art-b: rgb(245 241 232 / 0.5);
+  --art-c: rgb(245 241 232 / 0.11);
+  --art-accent: var(--c-rose);
+  --art-hot: #ffffff;
+  --art-bg: var(--c-obsidian);
+}
+:root[data-theme='light'],
+:root:not([data-theme='light']) .tone-inverse {
+  --art-a: rgb(17 17 19 / 0.72);
+  --art-b: rgb(17 17 19 / 0.42);
+  --art-c: rgb(17 17 19 / 0.1);
+  --art-accent: var(--c-oxblood);
+  --art-hot: var(--c-oxblood-600);
+  --art-bg: var(--c-ivory);
+}
+:root[data-theme='light'] .tone-inverse {
+  --art-a: var(--c-silver);
+  --art-b: rgb(245 241 232 / 0.5);
+  --art-c: rgb(245 241 232 / 0.11);
+  --art-accent: var(--c-rose);
+  --art-hot: #ffffff;
+  --art-bg: var(--c-obsidian);
+}
+.tone-signature {
+  /* On the oxblood stage, the signature button inverts so it never disappears. */
+  --signature: var(--c-ivory);
+  --signature-strong: var(--c-rose-200);
+  --on-signature: var(--c-oxblood);
+  --art-a: var(--c-rose-200);
+  --art-b: rgb(245 241 232 / 0.5);
+  --art-c: rgb(245 241 232 / 0.13);
+  --art-accent: var(--c-ivory);
+  --art-hot: #ffffff;
+  --art-bg: var(--c-oxblood);
+}
+
+/* Liquid silver: a cool, technical daylight. */
+.tone-silver {
+  color-scheme: light;
+  --bg: #cfd2d7;
+  --bg-2: #c3c6cc;
+  --bg-3: #b6bac1;
+  --fg: var(--c-obsidian);
+  --fg-2: rgb(17 17 19 / 0.78);
+  --fg-3: rgb(17 17 19 / 0.68); /* ≥ 4.5:1 on all three silver surfaces */
+  --line: rgb(17 17 19 / 0.16);
+  --line-strong: rgb(17 17 19 / 0.36);
+  --line-control: rgb(17 17 19 / 0.58);
+  --accent: var(--c-oxblood);
+  --accent-2: var(--c-oxblood-600);
+  --btn-bg: var(--c-obsidian);
+  --btn-fg: var(--c-ivory);
+  --btn-hover-bg: var(--c-oxblood);
+  --focus: var(--c-oxblood);
+  --glass-bg: rgb(236 238 241 / 0.5);
+  --glass-bg-strong: rgb(236 238 241 / 0.85);
+  --glass-border: rgb(255 255 255 / 0.55);
+  --glass-highlight: rgb(255 255 255 / 0.8);
+  --glass-shadow: 0 30px 70px -40px rgb(20 22 30 / 0.45);
+  --art-a: rgb(17 17 19 / 0.7);
+  --art-b: rgb(17 17 19 / 0.4);
+  --art-c: rgb(17 17 19 / 0.1);
+  --art-accent: var(--c-oxblood);
+  --art-hot: #ffffff;
+  --art-bg: #cfd2d7;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+/* Dusty rose: warm, human, editorial. */
+.tone-rose {
+  color-scheme: light;
+  --bg: #dcc0c8;
+  --bg-2: #d2b3bc;
+  --bg-3: #c7a5af;
+  --fg: #1d0c12;
+  --fg-2: rgb(29 12 18 / 0.8);
+  --fg-3: rgb(29 12 18 / 0.72); /* ≥ 4.5:1 on both rose surfaces */
+  --line: rgb(75 21 37 / 0.2);
+  --line-strong: rgb(75 21 37 / 0.42);
+  --line-control: rgb(75 21 37 / 0.68);
+  --accent: var(--c-oxblood);
+  --accent-2: var(--c-oxblood-800);
+  --btn-bg: var(--c-oxblood);
+  --btn-fg: var(--c-ivory);
+  --btn-hover-bg: var(--c-obsidian);
+  --focus: var(--c-oxblood-800);
+  --glass-bg: rgb(245 232 236 / 0.45);
+  --glass-bg-strong: rgb(245 232 236 / 0.85);
+  --glass-border: rgb(255 255 255 / 0.5);
+  --glass-highlight: rgb(255 255 255 / 0.7);
+  --glass-shadow: 0 30px 70px -40px rgb(75 21 37 / 0.45);
+  --art-a: rgb(75 21 37 / 0.75);
+  --art-b: rgb(29 12 18 / 0.42);
+  --art-c: rgb(75 21 37 / 0.14);
+  --art-accent: var(--c-oxblood);
+  --art-hot: var(--c-ivory);
+  --art-bg: #dcc0c8;
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+/* Shared canvas placement for art layers. */
+.art-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}

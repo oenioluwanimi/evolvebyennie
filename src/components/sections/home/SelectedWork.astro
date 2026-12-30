@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import ProjectDuet from '@/components/portfolio/ProjectDuet.astro';
+import Icon from '@/components/ui/Icon.astro';
+
+const projects = (await getCollection('projects', (p) => p.data.featured)).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+---
+<section class="section work" aria-labelledby="work-title">
+  <div class="container">
+    <SectionHeading eyebrow="Selected work" index="02" title="Real work," accent="shown as it is." id="work-title" align="split" lede="Two live websites, designed and built by the studio: a storefront for technology and musical instruments, and a calm home for a counselling practice. What you see is the real work — results appear only once they are verified." />
+    <ProjectDuet projects={projects} />
+    <div class="work-foot">
+      <p class="t-small t-subtle">Previews are captures of the live websites.</p>
+      <a href="/work" class="link link-underlined">All work <Icon name="arrow" class="btn-arrow" /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work-foot {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .work-foot a { white-space: nowrap; }
+</style>

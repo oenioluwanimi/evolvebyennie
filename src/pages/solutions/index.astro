@@ -1,0 +1,250 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import Icon from '@/components/ui/Icon.astro';
+import SolutionJourney from '@/components/solutions/SolutionJourney.astro';
+import { bundles, getItem } from '@/data/catalogue';
+import { industries } from '@/data/industries';
+import { priceLabel } from '@/lib/pricing/display';
+import { slugify } from '@/utils/slug';
+import { breadcrumbSchema, serviceSchema } from '@/lib/seo/schema';
+
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Solutions', href: '/solutions' }];
+const audience: Record<string, string> = {
+  'sol-launch': 'For new businesses',
+  'sol-ecommerce': 'For businesses ready to sell online',
+  'sol-growth': 'For businesses ready to be found',
+  'sol-partner': 'For established businesses',
+};
+---
+<BaseLayout
+  title="Business Solutions & Industry Packages"
+  description="Complete digital packages for launching, selling online and growing — plus tailored solutions for healthcare, retail, real estate, professional services and more."
+  jsonLd={[breadcrumbSchema(crumbs), serviceSchema({ name: 'Complete business solutions', description: 'Bundled digital packages for launching and growing a business.', path: '/solutions', items: bundles })]}
+>
+  <PageHero title="Outcomes," accent="not just deliverables." lede="Complete packages built around the moments that matter most — launching, selling, growing and scaling — with clear limits, so you always know what is included." crumbs={crumbs} tone="inverse" scene="solutions">
+    <a href="/service-finder" class="btn btn-ghost">Find your fit in 60 seconds <Icon name="arrow" class="btn-arrow" /></a>
+  </PageHero>
+
+  <SolutionJourney />
+
+  <section class="section bundles" aria-label="Complete business packages">
+    <div class="container">
+      {bundles.map((b, i) => (
+        <article id={slugify(b.name)} class:list={['bundle', { alt: i % 2 === 1 }]} aria-labelledby={`b-${b.id}`}>
+          <div class="b-side">
+            <span class="b-n num">0{i + 1}</span>
+            <p class="eyebrow no-rule">{audience[b.id]}</p>
+            <h2 id={`b-${b.id}`} class="b-name" data-reveal="lines">{b.name}</h2>
+            <p class="t-muted">{b.summary}</p>
+            <p class="b-price">
+              <span class="num">{priceLabel(b)}</span>
+              <span class="b-bill">{b.billing === 'monthly' ? 'per month' : 'one-time'} · International: by quotation</span>
+            </p>
+            <div class="b-ctas">
+              <a href={`/pricing?add=${b.id}#configurator`} class="btn btn-signature" data-magnetic="0.2">Configure this package <Icon name="arrow" class="btn-arrow" /></a>
+              {b.availability === 'consultation' && <span class="t-subtle t-small">Scoped after a consultation.</span>}
+            </div>
+          </div>
+          <div class="b-main" data-reveal>
+            <h3 class="b-h">What is included</h3>
+            <ol role="list" class="b-list">
+              {b.features?.map((f, fi) => <li><span class="num">{String(fi + 1).padStart(2, '0')}</span>{f}</li>)}
+            </ol>
+            <p class="b-cover t-subtle t-small">
+              Never charged twice: selecting any of {(b.includes ?? []).slice(0, 4).map((id) => getItem(id)?.name).filter(Boolean).join(', ')} alongside this package is recognised as already included.
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section tone-inverse" aria-labelledby="industries-title">
+    <div class="container">
+      <div class="in-head">
+        <p class="eyebrow" data-reveal>By industry</p>
+        <h2 id="industries-title" class="t-h2" data-reveal="lines">Solutions shaped by <span class="tone-2">your sector.</span></h2>
+      </div>
+      <ul role="list" class="in-grid">
+        {industries.map((ind, i) => (
+          <li data-reveal class:list={{ featured: ind.featured }}>
+            <a href={`/solutions/${ind.slug}`} class="in-item" data-cursor="Explore">
+              <span class="in-n num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="in-name">{ind.name}</span>
+              <span class="in-short">{ind.short}</span>
+              <span class="in-arrow"><Icon name="arrow-up-right" /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <FinalCta title="Not sure which" accent="fits?" lede="Tell us about your business and we will recommend a sensible starting point — including what can wait." />
+</BaseLayout>
+
+<style>
+  .bundle {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-l) var(--gutter);
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--line-strong);
+    scroll-margin-top: calc(var(--header-h) + 2rem);
+  }
+  .b-side {
+    grid-column: 1 / 6;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .b-main {
+    grid-column: 7 / -1;
+  }
+  .alt .b-side {
+    grid-column: 8 / -1;
+    grid-row: 1;
+  }
+  .alt .b-main {
+    grid-column: 1 / 7;
+    grid-row: 1;
+  }
+  .b-n {
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  .b-name {
+    font-size: var(--fs-h2);
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .b-price {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 0.5rem;
+  }
+  .b-price .num {
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    line-height: 1;
+  }
+  .b-bill {
+    font-size: 0.8rem;
+    color: var(--fg-3);
+  }
+  .b-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  .b-h {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--fg-3);
+    font-weight: 500;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .b-list li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    letter-spacing: -0.015em;
+  }
+  .b-list .num {
+    color: var(--fg-3);
+    font-size: 0.8rem;
+    padding-top: 0.25rem;
+  }
+  .b-cover {
+    margin-top: 1rem;
+  }
+  .in-head {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: var(--space-xl);
+  }
+  .in-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line-strong);
+    border-left: 1px solid var(--line);
+  }
+  .in-grid li.featured {
+    grid-column: span 2;
+    background: color-mix(in srgb, var(--signature) 10%, transparent);
+  }
+  .in-item {
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    min-height: 15rem;
+    padding: 1.5rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    height: 100%;
+    transition: background-color var(--dur-base);
+  }
+  .in-item:hover {
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+  }
+  .in-n {
+    font-size: 0.8rem;
+    color: var(--fg-3);
+  }
+  .in-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2vw, 1.9rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .featured .in-name {
+    font-size: clamp(1.8rem, 3vw, 2.9rem);
+  }
+  .in-short {
+    font-size: 0.88rem;
+    color: var(--fg-2);
+  }
+  .in-arrow {
+    position: absolute;
+    right: 1.25rem;
+    top: 1.25rem;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .in-item:hover .in-arrow {
+    transform: translate(3px, -3px);
+  }
+  @media (max-width: 960px) {
+    .b-side,
+    .b-main,
+    .alt .b-side,
+    .alt .b-main {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    .in-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .in-grid {
+      grid-template-columns: 1fr;
+    }
+    .in-grid li.featured {
+      grid-column: auto;
+    }
+    .in-item {
+      min-height: 0;
+    }
+  }
+</style>

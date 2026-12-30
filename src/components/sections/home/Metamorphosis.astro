@@ -1,0 +1,349 @@
+---
+/**
+ * Metamorphosis — the homepage's closing experience and its call to action.
+ *
+ * A scroll-directed particle piece (scripts/three/metamorphosis.ts): the "e" dissolves into
+ * streams of light, gathers into a butterfly that follows the cursor, then settles into the
+ * "evolve." wordmark beside the invitation to start a project.
+ *
+ * Without WebGL, or with reduced motion, the section is an ordinary block: a line drawing of the
+ * same butterfly, the headline and the actions. The actions are real links in the page at all
+ * times and become fully visible whenever they receive focus.
+ */
+import Icon from '@/components/ui/Icon.astro';
+
+// The butterfly curve, drawn once at build time for the poster and the fallback.
+const pts: string[] = [];
+for (let i = 0; i <= 2400; i++) {
+  const t = (i / 2400) * Math.PI * 12;
+  const r = Math.exp(Math.cos(t)) - 2 * Math.cos(4 * t) - Math.pow(Math.sin(t / 12), 5);
+  pts.push(`${(Math.sin(t) * r * 100).toFixed(1)},${(-Math.cos(t) * r * 100).toFixed(1)}`);
+}
+const butterfly = `M${pts.join('L')}`;
+const chapters = [
+  { k: '01 — Form', line: 'Every idea starts', em: 'as a single form.' },
+  { k: '02 — Momentum', line: 'Momentum', em: 'changes it.' },
+  { k: '03 — Metamorphosis', line: 'Until it becomes', em: 'something new.' },
+];
+---
+<section class="meta" aria-labelledby="meta-title" data-meta>
+  <div class="meta-stage">
+    <svg class="meta-poster" viewBox="-420 -360 840 640" aria-hidden="true"><path d={butterfly} /></svg>
+    <canvas class="meta-canvas" data-meta-canvas aria-hidden="true"></canvas>
+
+    <div class="container meta-chapters" aria-hidden="true">
+      {chapters.map((c, i) => (
+        <p class="meta-ch" data-ch={i}>
+          <span class="meta-k">{c.k}</span>
+          <span class="meta-line">{c.line} <em>{c.em}</em></span>
+        </p>
+      ))}
+    </div>
+
+    <div class="container meta-final" data-ch="3">
+      <p class="meta-k">04 — Your turn</p>
+      <h2 id="meta-title" class="meta-title">Ready to <em>evolve?</em></h2>
+      <p class="meta-lede">Tell us where your business is today. We read every enquiry properly and reply personally, usually within two working days.</p>
+      <div class="meta-ctas">
+        <a href="/start-a-project" class="btn btn-signature" data-magnetic="0.3">Start a project <Icon name="arrow" class="btn-arrow" /></a>
+        <a href="/pricing#configurator" class="btn btn-ghost" data-magnetic="0.2">Build an estimate</a>
+        <a href="/website-review" class="link link-underlined">Or request a free website review</a>
+      </div>
+    </div>
+
+    <div class="container meta-hud" aria-hidden="true">
+      <ol class="meta-ticks">{[0, 1, 2, 3].map((i) => <li data-tick={i}></li>)}</ol>
+      <span class="meta-hint">Move to disturb · press to scatter</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { THEME_EVENT, currentTheme } from '@/scripts/theme';
+  import { ambientWebGL, gpuTier } from '@/scripts/three/capability';
+
+  const section = document.querySelector<HTMLElement>('[data-meta]');
+  const canvas = section?.querySelector<HTMLCanvasElement>('[data-meta-canvas]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Real GPUs only: on software-rendered WebGL the static poster is the better experience.
+  const webgl = !reduced && ambientWebGL();
+  const tier = webgl ? gpuTier() : 'none';
+
+  if (section && canvas && !reduced && webgl) {
+    section.classList.add('is-kinetic');
+    const chapters = Array.from(section.querySelectorAll<HTMLElement>('[data-ch]'));
+    const ticks = Array.from(section.querySelectorAll<HTMLElement>('[data-tick]'));
+
+    // Scroll → stage, with holds so each state can be enjoyed before the next change.
+    const keys: [number, number][] = [
+      [0, 0], [0.1, 0], [0.3, 1], [0.4, 1], [0.6, 2], [0.72, 2], [0.88, 3], [1, 3],
+    ];
+    const progress = () => {
+      const r = section.getBoundingClientRect();
+      return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+    };
+    const stageAt = (p: number) => {
+      for (let i = 1; i < keys.length; i++) {
+        const [p1, s1] = keys[i]!;
+        const [p0, s0] = keys[i - 1]!;
+        if (p <= p1) return s0 + (s1 - s0) * ((p - p0) / Math.max(1e-6, p1 - p0));
+      }
+      return 3;
+    };
+    let current = -1;
+    const onScroll = () => {
+      const s = stageAt(progress());
+      const active = Math.round(s);
+      if (active !== current) {
+        current = active;
+        chapters.forEach((c) => c.classList.toggle('is-on', Number(c.dataset.ch) === active));
+        ticks.forEach((t) => t.classList.toggle('is-on', Number(t.dataset.tick) <= active));
+        section.dataset.state = String(active);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    let booted = false;
+    new IntersectionObserver(
+      async ([en], obs) => {
+        if (!en?.isIntersecting || booted) return;
+        booted = true;
+        obs.disconnect();
+        const { createMetamorphosis } = await import('@/scripts/three/metamorphosis');
+        const scene = await createMetamorphosis({ canvas, theme: currentTheme(), getStage: () => stageAt(progress()), lite: tier === 'low' });
+        section.classList.add('is-live');
+        window.addEventListener(THEME_EVENT, (e) => scene.setTheme((e as CustomEvent).detail.theme));
+        window.addEventListener('pagehide', (e) => {
+          if (!e.persisted) scene.dispose();
+        });
+      },
+      { rootMargin: '150% 0px' },
+    ).observe(section);
+  }
+</script>
+
+<style>
+  .meta {
+    position: relative;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .meta-stage {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: var(--space-l);
+    padding-block: var(--space-3xl);
+    overflow: clip;
+  }
+  /* Static: poster on top, then the invitation. */
+  .meta-poster {
+    width: min(70vw, 34rem);
+    margin-inline: auto;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 0.8;
+    opacity: 0.7;
+  }
+  .meta-canvas,
+  .meta-chapters,
+  .meta-hud {
+    display: none;
+  }
+  .meta-final {
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-s);
+  }
+  .meta-k {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+  .meta-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 7vw, 6.5rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .meta-title em,
+  .meta-line em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+  .meta-lede {
+    max-width: 34rem;
+    color: var(--fg-2);
+  }
+  .meta-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-xs);
+  }
+
+  /* ── Live: a sticky stage the visitor scrolls through ── */
+  .meta.is-kinetic {
+    height: 380vh;
+  }
+  .meta.is-kinetic .meta-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+    display: block;
+  }
+  .meta.is-kinetic .meta-poster {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(60vw, 30rem);
+    transition: opacity 1.2s var(--ease-out);
+  }
+  .meta.is-live .meta-poster {
+    opacity: 0;
+  }
+  .meta.is-kinetic .meta-canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .meta.is-kinetic .meta-chapters {
+    display: block;
+    position: absolute;
+    inset: auto 0 clamp(5rem, 12vh, 8rem);
+    pointer-events: none;
+  }
+  .meta.is-kinetic .meta-stage::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 42%;
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent), transparent);
+    pointer-events: none;
+  }
+  .meta.is-kinetic .meta-chapters,
+  .meta.is-kinetic .meta-final {
+    z-index: 1;
+  }
+  .meta.is-kinetic .meta-ch {
+    position: absolute;
+    bottom: 0;
+    display: grid;
+    gap: 0.9rem;
+    max-width: 30rem;
+  }
+  .meta-line {
+    display: block;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.2vw, 3.8rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .meta-line em {
+    display: block;
+  }
+  .meta.is-kinetic .meta-ch .meta-k,
+  .meta.is-kinetic .meta-ch .meta-line {
+    opacity: 0;
+    transform: translateY(1.2rem);
+    filter: blur(8px);
+    transition: opacity 0.7s var(--ease-out), transform 0.9s var(--ease-out), filter 0.9s var(--ease-out);
+  }
+  .meta.is-kinetic .meta-ch.is-on .meta-k,
+  .meta.is-kinetic .meta-ch.is-on .meta-line {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .meta.is-kinetic .meta-ch.is-on .meta-line {
+    transition-delay: 0.08s;
+  }
+  .meta.is-kinetic .meta-final {
+    position: absolute;
+    inset: auto 0 clamp(2.5rem, 7vh, 4.5rem);
+    gap: var(--space-xs);
+    opacity: 0;
+    transform: translateY(2rem);
+    pointer-events: none;
+    transition: opacity 0.8s var(--ease-out), transform 1s var(--ease-out);
+  }
+  .meta.is-kinetic .meta-final .meta-title {
+    font-size: clamp(2rem, 4.4vw, 4rem);
+  }
+  .meta.is-kinetic .meta-final .meta-lede {
+    font-size: var(--fs-small);
+  }
+  .meta.is-kinetic .meta-final.is-on,
+  .meta.is-kinetic .meta-final:focus-within {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .meta.is-kinetic .meta-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: absolute;
+    inset: clamp(5.5rem, 12vh, 7rem) 0 auto;
+    pointer-events: none;
+  }
+  .meta-ticks {
+    display: flex;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .meta-ticks li {
+    width: 2.2rem;
+    height: 2px;
+    background: var(--line);
+    transition: background 0.5s;
+  }
+  .meta-ticks li.is-on {
+    background: var(--accent);
+  }
+  .meta-hint {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+  }
+  /* In the final state the wordmark sits above the invitation. */
+  .meta.is-kinetic[data-state='3'] .meta-canvas {
+    transform: translateY(-9vh);
+    transition: transform 1.2s var(--ease-evolve);
+  }
+  .meta.is-kinetic .meta-canvas {
+    transition: transform 1.2s var(--ease-evolve);
+  }
+  @media (max-width: 760px) {
+    .meta.is-kinetic {
+      height: 320vh;
+    }
+    .meta-hint {
+      display: none;
+    }
+    .meta.is-kinetic .meta-chapters {
+      bottom: clamp(3rem, 9vh, 5rem);
+    }
+    .meta.is-kinetic[data-state='3'] .meta-canvas {
+      transform: translateY(-14vh);
+    }
+  }
+</style>

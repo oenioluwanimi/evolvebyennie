@@ -1,0 +1,62 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+const statement =
+  'Businesses should never stand still. We are an independent, multidisciplinary studio helping ambitious companies look sharper, work smarter and grow steadily — through design, technology and strategy that keep evolving with them.';
+const words = statement.split(' ');
+---
+<section id="intro" class="section manifesto tone-inverse" aria-labelledby="manifesto-title">
+  <div class="container grid">
+    <div class="m-side">
+      <p class="eyebrow" data-reveal><span class="idx">(01)</span>The studio</p>
+    </div>
+    <div class="m-main">
+      <h2 id="manifesto-title" class="visually-hidden">About the studio</h2>
+      <p class="m-statement" data-scrub-words>
+        {words.map((w) => <><span class="w">{w}</span>{' '}</>)}
+      </p>
+      <div class="m-foot" data-reveal>
+        <p class="t-muted">
+          Not just websites: an interconnected set of services — brand, search, social, email, systems and care — designed to work together, and to keep working after launch.
+        </p>
+        <a class="link link-underlined" href="/about">Meet the studio <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .m-side {
+    grid-column: 1 / 4;
+  }
+  .m-main {
+    grid-column: 4 / -1;
+  }
+  .m-statement {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.6vw, 3.6rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  .m-foot {
+    margin-top: var(--space-xl);
+    display: grid;
+    grid-template-columns: minmax(0, 32rem) auto;
+    gap: 1.5rem 3rem;
+    align-items: end;
+    justify-content: space-between;
+  }
+  @media (max-width: 860px) {
+    .m-side,
+    .m-main {
+      grid-column: 1 / -1;
+    }
+    .m-side {
+      margin-bottom: 1.5rem;
+    }
+    .m-foot {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

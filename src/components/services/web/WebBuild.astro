@@ -1,0 +1,311 @@
+---
+/**
+ * Website Development: "The build". Pinned behind the page while the visitor reads, a website
+ * is made in front of them as they scroll. Six acts, each a real step of the studio's process:
+ *
+ *   Chaos        loose parts, no structure yet
+ *   Structure    fast lines draw a 12-column blueprint; parts snap into a wireframe
+ *   Design       type, colour, imagery and controls arrive; the design tokens float alongside
+ *   Engineering  an exploded 3D view: every layer annotated with the markup behind it
+ *   Responsive   the browser becomes a tablet, then a phone, and the page reflows (container queries)
+ *   Live         the finished page, at desktop again
+ *
+ * Decorative (aria-hidden); the same story is told in words by the page. With reduced motion
+ * the acts still change with scroll, but instantly.
+ */
+import SiteMock from './SiteMock.astro';
+import { acts } from './acts';
+
+---
+<div class="web-build" data-web-build aria-hidden="true">
+  <svg class="wb-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+    {Array.from({ length: 16 }, (_, i) => {
+      const y = 6 + ((i * 37) % 88);
+      const horizontal = i % 3 !== 0;
+      return horizontal ? (
+        <line x1="-10" y1={y} x2="110" y2={y + ((i % 5) - 2) * 0.6} pathLength="1" style={`--i:${i}`} />
+      ) : (
+        <line x1={8 + ((i * 23) % 84)} y1="-10" x2={8 + ((i * 23) % 84)} y2="110" pathLength="1" style={`--i:${i}`} />
+      );
+    })}
+  </svg>
+
+  <div class="wb-stage">
+    <SiteMock state="chaos" labelled={false} />
+    <aside class="wb-tokens">
+      <span class="wb-tk-h">Design tokens</span>
+      <span class="wb-swatches"><i style="--c:#6b2137"></i><i style="--c:#d6b4be"></i><i style="--c:#f6f2ea"></i><i style="--c:#17161a"></i></span>
+      <span class="wb-type"><b>Aa</b><em>Aa</em></span>
+      <span class="wb-scale"><i></i><i></i><i></i><i></i></span>
+    </aside>
+  </div>
+
+  <div class="wb-hud">
+    <ol class="wb-ticks">{acts.filter((_, i) => i !== 5).map((a, i) => <li data-tick={i}>{String(i + 1).padStart(2, '0')}</li>)}</ol>
+    <p class="wb-line"><span data-wb-name>{acts[0].name}</span><span data-wb-line>{acts[0].line}</span></p>
+  </div>
+</div>
+
+<script>
+  import { acts } from './acts';
+
+  document.querySelectorAll<HTMLElement>('[data-web-build]').forEach((root) => {
+    const track = root.closest<HTMLElement>('[data-art-track]');
+    const mock = root.querySelector<HTMLElement>('[data-mock]');
+    const size = root.querySelector<HTMLElement>('[data-mock-size]');
+    const nameEl = root.querySelector<HTMLElement>('[data-wb-name]');
+    const lineEl = root.querySelector<HTMLElement>('[data-wb-line]');
+    const chapter = track?.querySelector<HTMLElement>('.svc-chapter');
+    const ticks = Array.from(root.querySelectorAll<HTMLElement>('[data-tick]'));
+    if (!track || !mock) return;
+    const widths = { desktop: '1440', tablet: '834', phone: '390' } as const;
+
+    let current = -1;
+    const apply = (i: number) => {
+      if (i === current) return;
+      const prev = acts[current];
+      const a = acts[i]!;
+      current = i;
+      mock.dataset.state = a.state;
+      mock.dataset.device = a.device;
+      root.dataset.act = a.name.toLowerCase();
+      if (size) size.textContent = widths[a.device];
+      if (nameEl && lineEl) {
+        nameEl.textContent = a.name;
+        lineEl.textContent = a.line;
+      }
+      if (chapter) chapter.textContent = a.name;
+      const tickIndex = i >= 5 ? i - 1 : i;
+      ticks.forEach((t, k) => t.classList.toggle('is-on', k <= tickIndex));
+      // A sweep of fast lines whenever the structure changes.
+      if (!prev || prev.state !== a.state) {
+        root.classList.remove('is-sweep');
+        void root.offsetWidth;
+        root.classList.add('is-sweep');
+      }
+    };
+
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = track.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)));
+      let i = 0;
+      for (let k = 0; k < acts.length; k++) if (p >= acts[k]!.at) i = k;
+      apply(i);
+    };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    // Only listen while the track is near the viewport.
+    new IntersectionObserver(([en]) => {
+      if (en?.isIntersecting) {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        update();
+      } else window.removeEventListener('scroll', onScroll);
+    }, { rootMargin: '20% 0px' }).observe(track);
+    update();
+  });
+</script>
+
+<style>
+  .web-build {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .wb-stage {
+    position: absolute;
+    right: clamp(1rem, 4vw, 4rem);
+    top: calc(var(--header-h) + 2.5rem);
+    bottom: 7.5rem;
+    width: min(54vw, 900px);
+    display: grid;
+    place-items: center;
+    transition: opacity 0.9s var(--ease-out), transform 1s var(--ease-evolve);
+  }
+  :global(.svc-track.is-reading) .wb-stage {
+    opacity: 0.8;
+    transform: translate(4%, 6%) scale(0.92);
+  }
+
+  /* Fast lines: hairlines that race across the stage whenever the structure changes. */
+  .wb-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: var(--accent);
+    stroke-width: 1;
+    opacity: 0.7;
+  }
+  .wb-lines line {
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 0.12 1;
+    stroke-dashoffset: 0.12;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .web-build.is-sweep .wb-lines line {
+      animation: wb-race 0.9s cubic-bezier(0.3, 0.6, 0.2, 1) calc(var(--i) * 28ms) both;
+    }
+    /* Chaos: the loose parts drift, never quite still. */
+    .web-build[data-act='chaos'] :global(.mk-part) {
+      animation: wb-drift 7s ease-in-out calc(var(--k) * -0.9s) infinite alternate;
+    }
+  }
+  @keyframes wb-race {
+    0% { stroke-dashoffset: 0.12; opacity: 1; }
+    100% { stroke-dashoffset: -1; opacity: 0.4; }
+  }
+  @keyframes wb-drift {
+    to { translate: 1.2% -1.6%; rotate: 2deg; }
+  }
+
+  /* Design tokens, beside the browser while it is being designed. */
+  .wb-tokens {
+    position: absolute;
+    left: -2%;
+    bottom: 2%;
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+    opacity: 0;
+    transform: translate(-20px, 20px) rotate(-4deg);
+    transition: opacity 0.6s var(--ease-out), transform 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.2);
+  }
+  .web-build[data-act='design'] .wb-tokens {
+    opacity: 1;
+    transform: none;
+  }
+  .wb-swatches {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .wb-swatches i {
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.3);
+  }
+  .wb-type {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    text-transform: none;
+    letter-spacing: -0.02em;
+    color: var(--fg);
+  }
+  .wb-type b {
+    font: 500 1.6rem/1 var(--font-display);
+  }
+  .wb-type em {
+    font: 400 1.7rem/1 var(--font-serif);
+    color: var(--accent);
+  }
+  .wb-scale {
+    display: flex;
+    align-items: end;
+    gap: 0.3rem;
+  }
+  .wb-scale i {
+    width: 0.5rem;
+    background: var(--fg-3);
+    border-radius: 2px;
+  }
+  .wb-scale i:nth-child(1) { height: 0.4rem; }
+  .wb-scale i:nth-child(2) { height: 0.7rem; }
+  .wb-scale i:nth-child(3) { height: 1.1rem; }
+  .wb-scale i:nth-child(4) { height: 1.6rem; }
+
+  /* HUD: which act, and what it means. */
+  .wb-hud {
+    position: absolute;
+    right: clamp(1rem, 4vw, 4rem);
+    bottom: 2.2rem;
+    width: min(54vw, 900px);
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-2);
+  }
+  .wb-ticks {
+    display: flex;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .wb-ticks li {
+    padding: 0.3rem 0.45rem;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    color: var(--fg-3);
+    transition: color 0.4s, background 0.4s, border-color 0.4s;
+  }
+  .wb-ticks li.is-on {
+    color: var(--fg);
+    border-color: var(--line-strong);
+  }
+  .wb-line {
+    display: grid;
+    justify-items: end;
+    gap: 0.3rem;
+    text-align: right;
+  }
+  .wb-line [data-wb-name] {
+    color: var(--accent);
+  }
+
+  @media (max-width: 960px) {
+    .wb-stage {
+      left: 50%;
+      right: auto;
+      translate: -50% 0;
+      width: min(94vw, 620px);
+      top: calc(var(--header-h) + 0.5rem);
+      bottom: auto;
+      height: 44svh;
+    }
+    :global(.svc-track.is-reading) .wb-stage {
+      opacity: 0.35;
+      transform: scale(0.96);
+    }
+    .wb-tokens {
+      display: none;
+    }
+    .wb-hud {
+      left: 1rem;
+      right: 1rem;
+      width: auto;
+      top: calc(var(--header-h) + 44svh + 0.5rem);
+      bottom: auto;
+    }
+    .wb-ticks {
+      display: none;
+    }
+    .wb-line {
+      justify-items: start;
+      text-align: left;
+    }
+  }
+</style>

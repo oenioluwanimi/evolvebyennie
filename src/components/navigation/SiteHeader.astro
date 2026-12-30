@@ -1,0 +1,722 @@
+---
+import Wordmark from '@/components/brand/Wordmark.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { primaryNav, primaryCta, secondaryNav } from '@/config/navigation';
+import { categories, categoryHref } from '@/data/services';
+import { site, whatsappLink } from '@/config/site';
+import { serviceArt } from '@/config/art-direction';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+const wa = whatsappLink(`Hello ${site.name}, I'd like to talk about a project.`);
+---
+<header class="site-header" data-header>
+  <div class="bar" data-bar>
+    <a href="/" class="brand" aria-label={`${site.name} — home`} data-cursor-hover>
+      <span class="brand-full"><Wordmark size="md" /></span>
+      <span class="brand-compact"><Wordmark variant="compact" size="md" /></span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <span class="nav-glide" aria-hidden="true" data-nav-glide></span>
+      <ul role="list">
+        {primaryNav.map((item) =>
+          item.href === '/services' ? (
+            <li>
+              <button class="nav-link" type="button" aria-expanded="false" aria-controls="services-panel" data-services-trigger aria-current={isCurrent('/services') ? 'page' : undefined}>
+                Services <span class="caret" aria-hidden="true"></span>
+              </button>
+            </li>
+          ) : (
+            <li><a class="nav-link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+          ),
+        )}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <button type="button" class="icon-btn palette-btn" data-palette-open aria-label="Search the site (Control K)" aria-keyshortcuts="Control+K Meta+K">
+        <Icon name="search" class="ico" />
+        <kbd class="kbd" aria-hidden="true">⌘K</kbd>
+      </button>
+      <button type="button" class="icon-btn sound-btn" data-sound-toggle aria-pressed="false" aria-label="Turn interface sound on">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l4 3.5v-11L7 10H4Z" /><path class="snd-on" d="M15 9.5a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10" /><path class="snd-off" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+      </button>
+      <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Switch theme">
+        <Icon name="sun" class="ico ico-sun" />
+        <Icon name="moon" class="ico ico-moon" />
+      </button>
+      <a class="btn btn-small btn-signature cta" href={primaryCta.href} data-magnetic="0.25">{primaryCta.label}</a>
+      <button type="button" class="menu-btn" data-menu-open aria-controls="mobile-menu" aria-expanded="false">
+        <span class="menu-lines" aria-hidden="true"><span></span><span></span></span>
+        <span class="menu-label">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="services-panel" class="mega glass glass-strong" hidden>
+    <div class="mega-inner">
+      <div class="mega-list">
+        <p class="eyebrow">Eight disciplines, one studio</p>
+        <ul role="list">
+          {categories.map((c) => (
+            <li>
+              <a href={categoryHref(c)} aria-current={isCurrent(categoryHref(c)) ? 'page' : undefined} data-preview={serviceArt[c.id].art} data-preview-fig={serviceArt[c.id].figure} data-preview-name={c.shortName}>
+                <span class="m-idx">{c.index}</span>
+                <span class="m-name">{c.shortName}</span>
+                <span class="m-desc">{c.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <aside class="mega-aside">
+        <figure class="mega-preview" aria-hidden="true">
+          <canvas class="art-canvas" data-art="constellation" data-art-seed="23"></canvas>
+          <figcaption><span class="mp-name" data-mp-name>Eight disciplines</span><span class="mp-fig" data-mp-fig>Hover a service to preview its world</span></figcaption>
+        </figure>
+        <div class="mega-ctas">
+          <a href="/service-finder" class="mega-cta">
+            <span class="serif">Not sure where to begin?</span>
+            <span class="link">Find the right service <Icon name="arrow" /></span>
+          </a>
+          <a href="/pricing" class="mega-cta">
+            <span class="serif">Shape your own project.</span>
+            <span class="link">Open the configurator <Icon name="arrow" /></span>
+          </a>
+        </div>
+        <a href="/services" class="link all-link">All services <Icon name="arrow" /></a>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Services menu: hovering or focusing a discipline morphs the preview into its artwork.
+  const preview = document.querySelector<HTMLElement>('.mega-preview');
+  const canvas = preview?.querySelector<HTMLCanvasElement>('canvas');
+  const nameEl = preview?.querySelector<HTMLElement>('[data-mp-name]');
+  const figEl = preview?.querySelector<HTMLElement>('[data-mp-fig]');
+  document.querySelectorAll<HTMLAnchorElement>('#services-panel [data-preview]').forEach((a) => {
+    const show = () => {
+      import('@/scripts/art/mount').then(({ getArt }) => getArt(canvas ?? null)?.setKind(a.dataset.preview as never));
+      if (nameEl && figEl && preview) {
+        nameEl.textContent = a.dataset.previewName ?? '';
+        figEl.textContent = a.dataset.previewFig ?? '';
+        preview.classList.remove('is-swap');
+        void preview.offsetWidth;
+        preview.classList.add('is-swap');
+      }
+    };
+    a.addEventListener('pointerenter', show);
+    a.addEventListener('focus', show);
+  });
+</script>
+
+<dialog id="mobile-menu" class="mobile-menu" aria-label="Site menu">
+  <div class="mm-top">
+    <a href="/" aria-label={`${site.name} — home`} data-menu-close><Wordmark size="md" /></a>
+    <button type="button" class="mm-close" data-menu-close aria-label="Close menu"><Icon name="close" class="ico" /></button>
+  </div>
+  <nav aria-label="Mobile" class="mm-nav">
+    <ol role="list">
+      <li style="--i:0"><a href="/" aria-current={path === '/' ? 'page' : undefined}><span class="mm-n">00</span>Home</a></li>
+      {primaryNav.map((item, i) => (
+        <li style={`--i:${i + 1}`}><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}><span class="mm-n">{String(i + 1).padStart(2, '0')}</span>{item.label}</a></li>
+      ))}
+    </ol>
+    <details class="mm-services">
+      <summary>Browse all services <Icon name="plus" class="ico" /></summary>
+      <ul role="list">
+        {categories.map((c) => <li><a href={categoryHref(c)}>{c.shortName}<span>{c.index}</span></a></li>)}
+      </ul>
+    </details>
+    <ul role="list" class="mm-secondary">
+      {secondaryNav.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <div class="mm-foot">
+    <a class="btn btn-signature" href={primaryCta.href}>{primaryCta.label} <Icon name="arrow" class="btn-arrow" /></a>
+    {wa && <a class="btn btn-ghost" href={wa} rel="noopener" target="_blank">WhatsApp</a>}
+    <div class="mm-theme" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      <button type="button" data-theme-set="system" aria-pressed="false">System</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0.75rem 0 auto;
+    z-index: var(--z-header);
+    pointer-events: none;
+    transition: transform 0.6s var(--ease-evolve);
+  }
+  .site-header.is-hidden {
+    transform: translateY(calc(-100% - 1.5rem));
+  }
+  /*
+   * The bar has three states. At the top of a page it is just type on the artwork. Once
+   * scrolled it condenses into a sheet of glass, slightly narrower, with a light that follows
+   * the pointer across its surface. Throughout, it takes its ink from the section beneath
+   * (header.ts mirrors that section's tone class onto the bar), so it never fights the page.
+   */
+  .bar {
+    position: relative;
+    pointer-events: auto;
+    width: min(100% - 2 * var(--margin) + 1.5rem, var(--max) + 1.5rem);
+    margin-inline: auto;
+    height: var(--header-h);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 0.6rem 0 1.15rem;
+    border-radius: var(--radius-m);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--fg);
+    transition:
+      width 0.9s var(--ease-evolve),
+      background-color 0.5s var(--ease-out),
+      color 0.5s var(--ease-out),
+      border-color 0.5s,
+      box-shadow 0.5s,
+      backdrop-filter 0.5s;
+  }
+  .bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(180px 80px at var(--mx, 50%) 0%, var(--glass-highlight), transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--glass-highlight) 60%, transparent), transparent 45%);
+    transition: opacity 0.5s var(--ease-out);
+  }
+  .is-scrolled .bar,
+  .is-panel-open .bar {
+    width: min(100% - 2 * var(--margin) + 1.5rem, 1180px);
+    background-color: var(--glass-bg);
+    border-color: var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 color-mix(in srgb, var(--glass-border) 50%, transparent), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(160%) brightness(1.04);
+    backdrop-filter: blur(22px) saturate(160%) brightness(1.04);
+  }
+  .is-scrolled .bar::before,
+  .is-panel-open .bar::before {
+    opacity: 1;
+  }
+  .nav {
+    position: relative;
+  }
+  /* A glass chip that glides between links on a spring (positioned by header.ts). */
+  .nav-glide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2.3rem;
+    width: 0;
+    border-radius: var(--radius-s);
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease-out);
+  }
+  .nav-glide.is-on {
+    opacity: 1;
+  }
+  .brand {
+    justify-self: start;
+    text-decoration: none;
+    display: inline-flex;
+    padding: 0.25rem 0;
+  }
+  .brand-compact {
+    display: none;
+  }
+  .nav ul {
+    display: flex;
+    gap: 0.15rem;
+    list-style: none;
+    padding: 0;
+  }
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.8rem;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--fg-2);
+    transition: color var(--dur-fast);
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0.8rem;
+    right: 0.8rem;
+    bottom: 0.3rem;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--dur-base) var(--ease-evolve);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'],
+  .nav-link[aria-expanded='true'] {
+    color: var(--fg);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .caret {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--dur-base) var(--ease-evolve);
+  }
+  [aria-expanded='true'] .caret {
+    transform: translateY(1px) rotate(225deg);
+  }
+  .actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.6rem;
+    min-width: 2.6rem;
+    justify-content: center;
+    padding: 0 0.6rem;
+    border-radius: var(--radius-s);
+    color: var(--fg-2);
+    transition: color var(--dur-fast), background-color var(--dur-fast);
+  }
+  .icon-btn:hover {
+    color: var(--fg);
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+  .icon-btn :global(.ico) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .kbd {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    padding: 0.12rem 0.35rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-xs);
+  }
+  .theme-btn :global(.ico-moon) {
+    display: none;
+  }
+  :global([data-theme='light']) .theme-btn :global(.ico-sun) {
+    display: none;
+  }
+  :global([data-theme='light']) .theme-btn :global(.ico-moon) {
+    display: block;
+  }
+  .cta {
+    margin-left: 0.4rem;
+  }
+  .menu-btn {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    height: 2.75rem;
+    padding: 0 0.85rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 500;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+  }
+  .menu-lines {
+    display: grid;
+    gap: 5px;
+    width: 18px;
+  }
+  .menu-lines span {
+    height: 1.5px;
+    background: currentColor;
+  }
+  .menu-lines span:last-child {
+    width: 60%;
+    justify-self: end;
+  }
+
+  /* Mega panel */
+  .mega {
+    pointer-events: auto;
+    width: min(100% - 2 * var(--margin) + 1.5rem, var(--max) + 1.5rem);
+    margin: 0.5rem auto 0;
+    border-radius: var(--radius-m);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+    transform-origin: top center;
+    clip-path: inset(0 0 100% 0 round var(--radius-m));
+    transition: opacity 0.35s var(--ease-out), transform 0.5s var(--ease-evolve), clip-path 0.55s var(--ease-evolve);
+  }
+  .mega.is-open {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0 round var(--radius-m));
+  }
+  .mega-inner {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+    max-height: calc(100dvh - var(--header-h) - 3rem);
+    overflow-y: auto;
+  }
+  .mega-list ul {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 2rem;
+    list-style: none;
+    padding: 0;
+  }
+  .mega-list a {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr;
+    column-gap: 0.75rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .m-idx {
+    grid-row: span 2;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    color: var(--accent);
+    padding-top: 0.45rem;
+  }
+  .m-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2vw, 1.85rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    transition: transform var(--dur-base) var(--ease-out), color var(--dur-fast);
+  }
+  .m-desc {
+    font-size: 0.8rem;
+    color: var(--fg-3);
+  }
+  .mega-list a:hover .m-name,
+  .mega-list a:focus-visible .m-name {
+    transform: translateX(0.4rem);
+    color: var(--accent);
+  }
+  .mega-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-left: clamp(1rem, 3vw, 3rem);
+    border-left: 1px solid var(--line);
+  }
+  .sound-btn .snd-on {
+    display: none;
+  }
+  .sound-btn[aria-pressed='true'] .snd-on {
+    display: inline;
+  }
+  .sound-btn[aria-pressed='true'] .snd-off {
+    display: none;
+  }
+  .mega-preview {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
+  }
+  .mega-preview figcaption {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.85rem;
+    right: 1rem;
+    display: grid;
+    gap: 0.15rem;
+    pointer-events: none;
+  }
+  .mp-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+  .mp-fig {
+    font-size: 0.72rem;
+    color: var(--fg-3);
+    letter-spacing: 0.04em;
+  }
+  .mega-preview.is-swap figcaption > * {
+    animation: mp-swap 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  }
+  @keyframes mp-swap {
+    from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+  }
+  .mega-ctas {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .mega-cta {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-s);
+    text-decoration: none;
+    transition: border-color var(--dur-fast), background-color var(--dur-fast);
+  }
+  .mega-cta .serif {
+    font-size: 1.35rem;
+    line-height: 1.1;
+  }
+  .mega-cta .link {
+    font-size: 0.85rem;
+    color: var(--fg-2);
+  }
+  .mega-cta:hover {
+    border-color: var(--line-strong);
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+  }
+  .all-link {
+    margin-top: auto;
+    align-self: start;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 1100px) {
+    .nav,
+    .palette-btn .kbd {
+      display: none;
+    }
+    .bar {
+      grid-template-columns: auto 1fr;
+    }
+    .menu-btn {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 640px) {
+    .cta,
+    .palette-btn {
+      display: none;
+    }
+    .brand-full {
+      display: none;
+    }
+    .brand-compact {
+      display: inline-flex;
+    }
+    .bar {
+      padding-left: 1rem;
+    }
+  }
+
+  /* Mobile menu */
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 1.1rem var(--margin) 2rem;
+    border: 0;
+    background: var(--bg);
+    color: var(--fg);
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .mobile-menu[open] {
+    display: flex;
+    animation: mm-in 0.55s var(--ease-evolve) both;
+  }
+  .mobile-menu.is-closing {
+    animation: mm-out 0.32s var(--ease-in-out) both;
+  }
+  .mobile-menu::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+  @keyframes mm-in {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes mm-out {
+    to { clip-path: inset(0 0 100% 0); }
+  }
+  .mm-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: var(--header-h);
+  }
+  .mm-top a {
+    text-decoration: none;
+  }
+  .mm-close {
+    width: 3rem;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+  }
+  .mm-close :global(.ico) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .mm-nav {
+    margin-top: 1.5rem;
+    flex: 1;
+  }
+  .mm-nav ol {
+    list-style: none;
+    padding: 0;
+  }
+  .mm-nav ol a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 11vw, 4rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+    text-decoration: none;
+  }
+  .mobile-menu[open] .mm-nav ol li {
+    animation: mm-item 0.7s var(--ease-out) both;
+    animation-delay: calc(0.12s + var(--i) * 0.045s);
+  }
+  @keyframes mm-item {
+    from { opacity: 0; transform: translateY(1.5rem); }
+  }
+  .mm-nav ol a[aria-current='page'] {
+    color: var(--accent);
+  }
+  .mm-n {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: var(--fg-3);
+    min-width: 1.6rem;
+  }
+  .mm-services {
+    margin-top: 1.5rem;
+    border-block: 1px solid var(--line);
+  }
+  .mm-services summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+  .mm-services summary::-webkit-details-marker {
+    display: none;
+  }
+  .mm-services :global(.ico) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .mm-services ul {
+    list-style: none;
+    padding: 0 0 1rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem 1rem;
+  }
+  .mm-services a {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.55rem 0;
+    text-decoration: none;
+    color: var(--fg-2);
+  }
+  .mm-services a span {
+    color: var(--accent);
+    font-size: 0.75rem;
+  }
+  .mm-secondary {
+    list-style: none;
+    padding: 0;
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  .mm-secondary a {
+    display: inline-block;
+    padding: 0.5rem 0;
+    color: var(--fg-2);
+    font-size: 0.95rem;
+  }
+  .mm-foot {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .mm-theme {
+    margin-left: auto;
+    display: flex;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+  .mm-theme button {
+    padding: 0.7rem 0.85rem;
+    font-size: 0.8rem;
+    font-family: var(--font-display);
+    color: var(--fg-2);
+  }
+  .mm-theme button[aria-pressed='true'] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu[open],
+    .mobile-menu.is-closing,
+    .mobile-menu[open] .mm-nav ol li {
+      animation: none;
+    }
+    .mega {
+      transition: opacity 0.2s;
+      transform: none;
+      clip-path: none;
+    }
+  }
+</style>

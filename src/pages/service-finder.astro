@@ -1,0 +1,16 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import ServiceFinder from '@/components/interactive/ServiceFinder';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Service finder', href: '/service-finder' }];
+---
+<BaseLayout title="Service Finder — Where Should Your Business Start?" description="Answer five quick questions and get a transparent, rule-based recommendation of the digital services that suit your business, budget and goals." jsonLd={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="Five questions." accent="One clear starting point." lede="No sign-up, no sales call required. Your answers stay in your browser until you choose to send them to us." crumbs={crumbs} size="h1" tone="rose" scene="finder" />
+  <section class="section" aria-label="Service finder questionnaire">
+    <div class="container">
+      <ServiceFinder client:load />
+      <noscript><p class="notice">The service finder needs JavaScript. You can browse <a href="/services">all services</a> or <a href="/start-a-project">tell us about your project</a> instead.</p></noscript>
+    </div>
+  </section>
+</BaseLayout>

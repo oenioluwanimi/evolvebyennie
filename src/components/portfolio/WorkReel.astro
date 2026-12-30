@@ -1,0 +1,518 @@
+---
+/**
+ * The work exhibition: a spatial, draggable reel of layered device plates. The selected
+ * project transforms the room — its palette becomes the environment and its own artwork
+ * takes over the background (TY Tech: circuits and fast signals; Quest Calm: forms that
+ * breathe). Drag, swipe, use the arrows or the keyboard. The plates are ordinary links to
+ * each case study; a drag never triggers a click.
+ *
+ * Everything shown is the real work: captures of the live sites, their real status.
+ */
+import type { CollectionEntry } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
+import { projectStatusLabel } from '@/lib/projects';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+const phones = import.meta.glob<{ default: ImageMetadata }>('/src/assets/work/*/m-hero.webp', { eager: true });
+const phoneFor = (id: string) => phones[`/src/assets/work/${id}/m-hero.webp`]?.default;
+const env: Record<string, { art: string; feel: string }> = {
+  'ty-tech': { art: 'circuit', feel: 'Technological, energetic' },
+  'quest-calm': { art: 'breath', feel: 'Organic, human' },
+};
+const total = projects.length + 1;
+---
+<section class="reel" data-reel aria-roledescription="carousel" aria-label="Selected projects" style={`--p-bg:${projects[0]!.data.palette.bg};--p-fg:${projects[0]!.data.palette.fg};--p-accent:${projects[0]!.data.palette.accent}`}>
+  <canvas class="art-canvas reel-art" data-art={env[projects[0]!.id]?.art ?? 'field'} aria-hidden="true"></canvas>
+  <div class="reel-veil" aria-hidden="true"></div>
+
+  <div class="container reel-head">
+    <p class="reel-count num" aria-hidden="true"><span data-reel-n>01</span> / {String(total).padStart(2, '0')}</p>
+    <p class="reel-feel" data-reel-feel aria-hidden="true">{env[projects[0]!.id]?.feel}</p>
+    <p class="reel-hint" aria-hidden="true">Drag · swipe · ← →</p>
+  </div>
+
+  <div class="reel-stage" data-reel-stage tabindex="0" aria-label="Projects — use the left and right arrow keys to move between them">
+    {projects.map((p, i) => {
+      const phone = phoneFor(p.id);
+      return (
+        <article class="plate" data-plate={i} data-art-kind={env[p.id]?.art ?? 'field'} data-feel={env[p.id]?.feel ?? ''} data-bg={p.data.palette.bg} data-fg={p.data.palette.fg} data-accent={p.data.palette.accent} aria-roledescription="slide" aria-label={`${i + 1} of ${total}: ${p.data.title}`}>
+          <a href={`/work/${p.id}`} class="plate-link" data-pt-scope data-cursor="View project" draggable="false">
+            <span class="plate-devices">
+              {p.data.cover && (
+                <span class="pl-browser">
+                  <span class="pl-bar" aria-hidden="true"><i></i><i></i><i></i><span>{p.data.liveUrl ? new URL(p.data.liveUrl).host : ''}</span></span>
+                  <Image src={p.data.cover} alt={p.data.coverAlt ?? ''} widths={[640, 960, 1400]} sizes="(max-width: 760px) 84vw, 56vw" loading={i === 0 ? 'eager' : 'lazy'} draggable="false" />
+                </span>
+              )}
+              {phone && (
+                <span class="pl-phone" aria-hidden="true">
+                  <Image src={phone} alt="" widths={[240, 420]} sizes="160px" loading="lazy" draggable="false" />
+                </span>
+              )}
+            </span>
+            <span class="plate-cap">
+              <span class="plate-title">{p.data.title}</span>
+              <span class="plate-meta"><span>{p.data.industry}</span><span class="status">{projectStatusLabel(p.data.status)}</span></span>
+              <span class="plate-go">Read the case study <Icon name="arrow" /></span>
+            </span>
+          </a>
+        </article>
+      );
+    })}
+    <article class="plate plate-next" data-plate={projects.length} data-art-kind="signal" data-feel="Yours" aria-roledescription="slide" aria-label={`${total} of ${total}: your project`}>
+      <a href="/start-a-project" class="plate-link" data-cursor="Begin" draggable="false">
+        <span class="plate-devices plate-blank">
+          <span class="pl-browser pl-empty"><span class="pl-bar" aria-hidden="true"><i></i><i></i><i></i><span>your-business.com</span></span><span class="pl-q serif"><span>Yours<span class="accent-color">?</span></span></span></span>
+        </span>
+        <span class="plate-cap">
+          <span class="plate-title">Your project</span>
+          <span class="plate-meta"><span>Not yet started</span></span>
+          <span class="plate-go">Start a project <Icon name="arrow" /></span>
+        </span>
+      </a>
+    </article>
+  </div>
+
+  <div class="container reel-foot">
+    <div class="reel-progress" aria-hidden="true"><span data-reel-bar></span></div>
+    <div class="reel-btns">
+      <button type="button" class="icon-btn reel-btn" data-reel-prev aria-label="Previous project"><Icon name="arrow" class="flip" /></button>
+      <button type="button" class="icon-btn reel-btn" data-reel-next aria-label="Next project"><Icon name="arrow" /></button>
+    </div>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-reel-live></p>
+</section>
+
+<script>
+  import { getArt } from '@/scripts/art/mount';
+  import type { ArtKind } from '@/scripts/art/scenes';
+
+  document.querySelectorAll<HTMLElement>('[data-reel]').forEach((reel) => {
+    const stage = reel.querySelector<HTMLElement>('[data-reel-stage]')!;
+    const plates = Array.from(reel.querySelectorAll<HTMLElement>('.plate'));
+    const canvas = reel.querySelector<HTMLCanvasElement>('canvas[data-art]');
+    const nEl = reel.querySelector<HTMLElement>('[data-reel-n]')!;
+    const feel = reel.querySelector<HTMLElement>('[data-reel-feel]')!;
+    const bar = reel.querySelector<HTMLElement>('[data-reel-bar]')!;
+    const live = reel.querySelector<HTMLElement>('[data-reel-live]')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const N = plates.length;
+    let pos = 0; // continuous index
+    let vel = 0;
+    let target = 0;
+    let active = -1;
+    let raf = 0;
+    let drag: { x: number; pos: number; t: number; moved: number; lastX: number; lastT: number } | null = null;
+    const spacing = () => (window.innerWidth < 760 ? 0.9 : 0.6) * window.innerWidth;
+
+    const layout = () => {
+      plates.forEach((pl, i) => {
+        const d = i - pos;
+        const ad = Math.abs(d);
+        const x = d * spacing();
+        const rot = Math.max(-1, Math.min(1, d)) * -24;
+        const z = -Math.min(ad, 2) * 260;
+        pl.style.transform = `translate3d(calc(-50% + ${x}px), 0, ${z}px) rotateY(${rot}deg)`;
+        pl.style.opacity = String(Math.max(0, 1 - ad * 0.55));
+        pl.style.setProperty('--focus', String(Math.max(0, 1 - ad)));
+        pl.style.zIndex = String(100 - Math.round(ad * 10));
+        pl.inert = ad > 0.5;
+      });
+      bar.style.transform = `scaleX(${(pos + 1) / N})`;
+    };
+
+    const setActive = (i: number) => {
+      if (i === active) return;
+      active = i;
+      const pl = plates[i]!;
+      nEl.textContent = String(i + 1).padStart(2, '0');
+      feel.textContent = pl.dataset.feel ?? '';
+      // The room takes the project's palette; the next-project plate returns to the studio's own.
+      if (pl.dataset.bg) {
+        reel.style.setProperty('--p-bg', pl.dataset.bg);
+        reel.style.setProperty('--p-fg', pl.dataset.fg!);
+        reel.style.setProperty('--p-accent', pl.dataset.accent!);
+        reel.classList.remove('is-studio');
+      } else {
+        ['--p-bg', '--p-fg', '--p-accent'].forEach((k) => reel.style.removeProperty(k));
+        reel.classList.add('is-studio');
+      }
+      const art = getArt(canvas);
+      art?.setKind(pl.dataset.artKind as ArtKind);
+      requestAnimationFrame(() => art?.refresh());
+      live.textContent = pl.getAttribute('aria-label') ?? '';
+      window.dispatchEvent(new CustomEvent('evolve:tone'));
+    };
+
+    const tick = () => {
+      raf = 0;
+      if (!drag) {
+        // Critically-damped-ish spring to the snapped index, with a touch of overshoot.
+        vel = (vel + (target - pos) * 0.12) * 0.74;
+        pos += vel;
+        if (Math.abs(target - pos) < 0.0005 && Math.abs(vel) < 0.0005) pos = target;
+      }
+      layout();
+      setActive(Math.max(0, Math.min(N - 1, Math.round(pos))));
+      if (drag || pos !== target) raf = requestAnimationFrame(tick);
+    };
+    const kick = () => {
+      if (reduced) {
+        pos = target;
+        layout();
+        setActive(target);
+        return;
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const go = (i: number) => {
+      target = Math.max(0, Math.min(N - 1, i));
+      kick();
+    };
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, pos, t: performance.now(), moved: 0, lastX: e.clientX, lastT: performance.now() };
+      reel.classList.add('is-dragging');
+      kick();
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      drag.moved = Math.max(drag.moved, Math.abs(dx));
+      if (drag.moved > 6) stage.setPointerCapture?.(e.pointerId);
+      // Rubber-band past the ends.
+      let p = drag.pos - dx / spacing();
+      if (p < 0) p *= 0.35;
+      if (p > N - 1) p = N - 1 + (p - (N - 1)) * 0.35;
+      const now = performance.now();
+      vel = (-(e.clientX - drag.lastX) / spacing()) * (16 / Math.max(1, now - drag.lastT));
+      drag.lastX = e.clientX;
+      drag.lastT = now;
+      pos = p;
+    });
+    const end = () => {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      reel.classList.remove('is-dragging');
+      target = Math.max(0, Math.min(N - 1, Math.round(pos + vel * 6)));
+      if (moved > 6) stage.dataset.justDragged = '1';
+      kick();
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    // A drag is not a click.
+    stage.addEventListener(
+      'click',
+      (e) => {
+        if (stage.dataset.justDragged) {
+          e.preventDefault();
+          e.stopPropagation();
+          delete stage.dataset.justDragged;
+          return;
+        }
+        // A click beside the focused plate steps toward that side.
+        if (!(e.target as Element).closest('.plate-link') || (e.target as Element).closest('[inert]')) {
+          const r = stage.getBoundingClientRect();
+          go(target + (e.clientX > r.left + r.width / 2 ? 1 : -1));
+        }
+      },
+      true,
+    );
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        go(target + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        go(target - 1);
+      }
+    });
+    // Horizontal trackpad swipes move the reel; vertical wheel is left to the page.
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 2) return;
+        e.preventDefault();
+        target = Math.max(0, Math.min(N - 1, target));
+        pos = Math.max(-0.3, Math.min(N - 0.7, pos + e.deltaX / spacing()));
+        window.clearTimeout(Number(stage.dataset.wt));
+        stage.dataset.wt = String(window.setTimeout(() => go(Math.round(pos)), 120));
+        kick();
+      },
+      { passive: false },
+    );
+    plates.forEach((pl, i) =>
+      pl.addEventListener('focusin', () => {
+        if (Math.round(pos) !== i) go(i);
+      }),
+    );
+    reel.querySelector('[data-reel-prev]')?.addEventListener('click', () => go(target - 1));
+    reel.querySelector('[data-reel-next]')?.addEventListener('click', () => go(target + 1));
+    window.addEventListener('resize', layout);
+    layout();
+    setActive(0);
+  });
+</script>
+
+<style>
+  .reel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: min(100svh, 980px);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding-block: calc(var(--header-h) + 1rem) 2rem;
+    --bg: var(--p-bg);
+    --fg: var(--p-fg);
+    --fg-2: color-mix(in srgb, var(--p-fg) 76%, transparent);
+    --fg-3: color-mix(in srgb, var(--p-fg) 58%, transparent);
+    --line: color-mix(in srgb, var(--p-fg) 14%, transparent);
+    --line-strong: color-mix(in srgb, var(--p-fg) 32%, transparent);
+    --accent: var(--p-accent);
+    --art-a: color-mix(in srgb, var(--p-fg) 40%, transparent);
+    --art-b: color-mix(in srgb, var(--p-fg) 55%, transparent);
+    --art-c: color-mix(in srgb, var(--p-fg) 10%, transparent);
+    --art-accent: var(--p-accent);
+    --art-hot: var(--p-fg);
+    color-scheme: dark;
+    background-color: var(--p-bg);
+    color: var(--p-fg);
+    transition: background-color 1s var(--ease-out), color 0.6s;
+    user-select: none;
+  }
+  .reel.is-studio {
+    --p-bg: var(--c-obsidian);
+    --p-fg: var(--c-ivory);
+    --p-accent: var(--c-rose);
+  }
+  :global([data-theme='light']) .reel.is-studio {
+    --p-bg: var(--c-ivory);
+    --p-fg: var(--c-obsidian);
+    --p-accent: var(--c-oxblood);
+    color-scheme: light;
+  }
+  .reel-art {
+    z-index: -2;
+  }
+  .reel-veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(60% 60% at 50% 55%, color-mix(in srgb, var(--p-bg) 70%, transparent), transparent 80%);
+    pointer-events: none;
+  }
+  .reel-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--fg-3);
+  }
+  .reel-count {
+    color: var(--fg);
+  }
+  .reel-count [data-reel-n] {
+    color: var(--accent);
+  }
+  .reel-hint {
+    margin-left: auto;
+  }
+  .reel-stage {
+    position: relative;
+    perspective: 1400px;
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+    cursor: grab;
+    min-height: clamp(26rem, 62svh, 44rem);
+    outline: none;
+  }
+  .reel-stage:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .is-dragging .reel-stage {
+    cursor: grabbing;
+  }
+  .plate {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(56vw, 60rem);
+    translate: 0 -50%;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+  .plate-link {
+    display: grid;
+    gap: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    -webkit-user-drag: none;
+  }
+  .plate-devices {
+    position: relative;
+    display: block;
+    transform-style: preserve-3d;
+  }
+  .pl-browser {
+    display: block;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--p-bg) 80%, black);
+    box-shadow: 0 50px 120px -40px rgb(0 0 0 / 0.7);
+    transform: translateZ(0);
+  }
+  .pl-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 0.68rem;
+    color: var(--fg-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .pl-bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .pl-bar span {
+    margin-left: 10px;
+  }
+  .pl-browser :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9.4;
+    object-fit: cover;
+    object-position: top;
+    pointer-events: none;
+  }
+  .pl-phone {
+    position: absolute;
+    right: -4%;
+    bottom: -10%;
+    width: 22%;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 5px solid color-mix(in srgb, var(--p-fg) 85%, black);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.75);
+    transform: translateZ(calc(var(--focus, 1) * 90px)) translateY(calc((1 - var(--focus, 1)) * 30px));
+    transition: transform 0.3s;
+  }
+  .pl-phone :global(img) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 19;
+    object-fit: cover;
+    object-position: top;
+    pointer-events: none;
+  }
+  .pl-empty {
+    display: grid;
+    grid-template-rows: 30px 1fr;
+    aspect-ratio: 16 / 10.2;
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+  }
+  .pl-q {
+    display: grid;
+    place-items: center;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-style: italic;
+  }
+  .plate-cap {
+    display: grid;
+    gap: 0.4rem;
+    opacity: var(--focus, 1);
+    transform: translateY(calc((1 - var(--focus, 1)) * 20px));
+  }
+  .plate-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 4.25rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .plate-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    align-items: center;
+    color: var(--fg-2);
+    font-size: 0.9rem;
+  }
+  .plate-go {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--accent);
+    font-family: var(--font-display);
+    white-space: nowrap;
+  }
+  .plate-link:hover .plate-go :global(svg) {
+    transform: translateX(4px);
+  }
+  .plate-go :global(svg) {
+    width: 1em;
+    height: 1em;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .reel-foot {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .reel-progress {
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .reel-progress span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left;
+  }
+  .reel-btns {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .reel-btn {
+    color: var(--fg);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .reel-btn :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .reel-btn :global(.flip) {
+    transform: scaleX(-1);
+  }
+  @media (max-width: 760px) {
+    .plate {
+      width: 84vw;
+    }
+    .reel-hint {
+      display: none;
+    }
+    .reel-stage {
+      min-height: 30rem;
+    }
+  }
+</style>

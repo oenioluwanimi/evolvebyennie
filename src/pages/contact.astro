@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import ContactAside from '@/components/contact/ContactAside.astro';
+import EnquiryForm from '@/components/forms/EnquiryForm';
+import { site } from '@/config/site';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Contact', href: '/contact' }];
+---
+<BaseLayout title="Contact" description="Get in touch with Evolve by Ennie, an independent digital studio in Lagos, Nigeria. Questions, collaborations and general enquiries welcome." jsonLd={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="Say hello." accent="We read every message." lede="For general questions, collaborations or anything that is not quite a project yet. Planning something specific? The project form asks better questions." crumbs={crumbs} size="h1" art="signal" tone="signature" scene="contact">
+    <div class="hero-links">
+      <a href="/start-a-project" class="btn btn-signature">Start a project</a>
+      <a href="/website-review" class="link link-underlined">Request a free website review</a>
+    </div>
+  </PageHero>
+  <section class="section form-section" aria-label="Contact form">
+    <div class="container grid">
+      <div class="fs-form">
+        <EnquiryForm client:load variant="contact" responseTime={site.contact.responseTime} />
+        <noscript><p class="notice">This form needs JavaScript to send securely. Please enable it, or use one of the channels listed alongside.</p></noscript>
+      </div>
+      <div class="fs-aside"><ContactAside heading="Direct channels" /></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .hero-links { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
+  .form-section { padding-top: 0; }
+  .fs-form { grid-column: 1 / 8; }
+  .fs-aside { grid-column: 9 / -1; }
+  @media (max-width: 960px) { .fs-form, .fs-aside { grid-column: 1 / -1; } .fs-aside { margin-top: 3rem; } }
+</style>

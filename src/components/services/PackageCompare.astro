@@ -1,0 +1,91 @@
+---
+/** Package comparison — editorial columns, not identical cards. Prices come from the catalogue. */
+import Icon from '@/components/ui/Icon.astro';
+import { formatPrice } from '@/lib/pricing/money';
+import type { CatalogueItem } from '@/types/catalogue';
+interface Props { items: CatalogueItem[]; title?: string; showUsd?: boolean }
+const { items, title, showUsd = true } = Astro.props;
+---
+<div class="pkg" style={`--cols:${Math.min(items.length, 5)}`}>
+  {title && <h3 class="pkg-title eyebrow no-rule">{title}</h3>}
+  <ol role="list" class="pkg-grid">
+    {items.map((item, i) => (
+      <li class:list={['pkg-col', { featured: item.featured }]} data-reveal data-reveal-delay={String(i * 0.06)}>
+        <div class="pkg-top">
+          <span class="pkg-n num">{String(i + 1).padStart(2, '0')}</span>
+          {item.featured && <span class="pkg-flag">Most chosen</span>}
+        </div>
+        <h4 class="pkg-name">{item.name}</h4>
+        <p class="pkg-sum">{item.summary}</p>
+        <div class="pkg-price">
+          <span class="num pkg-ngn">{formatPrice(item.price.NGN, 'NGN')}</span>
+          <span class="pkg-bill">{item.billing === 'monthly' ? 'per month' : 'one-time'}</span>
+          {showUsd && <span class="pkg-usd">International: {formatPrice(item.price.USD, 'USD')}</span>}
+        </div>
+        {item.features && (
+          <ul role="list" class="pkg-feat">
+            {item.features.map((f) => <li><Icon name="check" class="pkg-check" />{f}</li>)}
+          </ul>
+        )}
+        {item.note && <p class="pkg-note">{item.note}</p>}
+        <a href={`/pricing?add=${item.id}#configurator`} class="link pkg-cta">Add to estimate <Icon name="arrow" /></a>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .pkg-title { margin-bottom: 1.25rem; }
+  .pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    border-top: 1px solid var(--line-strong);
+  }
+  .pkg-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem clamp(1rem, 1.5vw, 1.6rem) 1.75rem;
+    border-right: 1px solid var(--line);
+  }
+  .pkg-col:first-child { padding-left: 0; }
+  .pkg-col:last-child { border-right: 0; }
+  .pkg-col.featured::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 3px;
+    background: var(--accent);
+  }
+  .pkg-top { display: flex; justify-content: space-between; align-items: center; min-height: 1.4rem; }
+  .pkg-n { font-size: 0.8rem; color: var(--fg-3); }
+  .pkg-flag {
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .pkg-name { font-size: var(--fs-h4); letter-spacing: -0.025em; }
+  .pkg-sum { font-size: var(--fs-small); color: var(--fg-2); min-height: 3em; }
+  .pkg-price { display: grid; gap: 0.15rem; padding-block: 0.75rem; border-block: 1px solid var(--line); }
+  .pkg-ngn { font-size: clamp(1.6rem, 2.3vw, 2.2rem); line-height: 1.1; }
+  .pkg-bill { font-size: 0.78rem; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.08em; }
+  .pkg-usd { font-size: 0.82rem; color: var(--fg-2); margin-top: 0.35rem; }
+  .pkg-feat { display: grid; gap: 0.5rem; font-size: 0.9rem; color: var(--fg-2); }
+  .pkg-feat li { display: grid; grid-template-columns: 1rem 1fr; gap: 0.6rem; }
+  .pkg-feat :global(.pkg-check) { width: 1rem; height: 1rem; color: var(--accent); margin-top: 0.2rem; }
+  .pkg-note { font-size: 0.8rem; color: var(--fg-3); }
+  .pkg-cta { margin-top: auto; font-size: 0.9rem; align-self: start; }
+  @media (max-width: 1100px) {
+    .pkg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pkg-col { padding-left: clamp(1rem, 1.5vw, 1.6rem) !important; border-bottom: 1px solid var(--line); }
+    .pkg-col:nth-child(2n) { border-right: 0; }
+    .pkg-col:nth-child(2n + 1) { padding-left: 0 !important; }
+  }
+  @media (max-width: 620px) {
+    .pkg-grid { grid-template-columns: 1fr; }
+    .pkg-col { border-right: 0; padding-left: 0 !important; padding-right: 0; }
+  }
+</style>

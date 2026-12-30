@@ -1,0 +1,207 @@
+---
+/**
+ * The process as a film strip: scrolling moves the strip sideways beneath a playhead;
+ * every frame is also a button on the timeline, so it can be scrubbed directly. On small
+ * screens and with reduced motion it becomes a plain vertical list.
+ */
+import { processSteps } from '@/data/studio';
+interface Props {
+  index?: string;
+}
+const { index = '05' } = Astro.props;
+---
+<section class="pt-strip" data-strip aria-labelledby="strip-h" style={`--n:${processSteps.length}`}>
+  <div class="ps-sticky">
+    <div class="container ps-head">
+      <p class="eyebrow"><span class="idx">({index})</span>How we work</p>
+      <h2 id="strip-h" class="t-h2">Six frames, <span class="serif accent-color">one continuous story.</span></h2>
+    </div>
+    <ol role="list" class="ps-track" data-strip-track>
+      {processSteps.map((s, i) => (
+        <li class="ps-frame" data-frame={i}>
+          <span class="ps-perf" aria-hidden="true"></span>
+          <span class="ps-n num">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="ps-name">{s.name}</h3>
+          <p>{s.body}</p>
+          <span class="ps-perf ps-perf-b" aria-hidden="true"></span>
+        </li>
+      ))}
+    </ol>
+    <div class="container ps-bar">
+      <div class="ps-line" aria-hidden="true"><span data-strip-fill></span></div>
+      <div class="ps-ticks" role="group" aria-label="Jump to a stage">
+        {processSteps.map((s, i) => <button type="button" class="ps-tick" data-tick={i}><span>{s.name}</span></button>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-strip]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-strip-track]')!;
+    const fill = root.querySelector<HTMLElement>('[data-strip-fill]')!;
+    const ticks = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tick]'));
+    const frames = Array.from(root.querySelectorAll<HTMLElement>('.ps-frame'));
+    const mq = window.matchMedia('(max-width: 960px), (prefers-reduced-motion: reduce)');
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      if (mq.matches) {
+        track.style.transform = '';
+        return;
+      }
+      const r = root.getBoundingClientRect();
+      const span = Math.max(1, r.height - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -r.top / span));
+      const max = track.scrollWidth - window.innerWidth + 120;
+      track.style.transform = `translate3d(${-p * max}px,0,0)`;
+      fill.style.transform = `scaleX(${p})`;
+      const at = Math.round(p * (frames.length - 1));
+      frames.forEach((f, i) => f.classList.toggle('is-on', i === at));
+      ticks.forEach((t, i) => t.toggleAttribute('aria-current', i === at));
+    };
+    const queue = () => (raf ||= requestAnimationFrame(update));
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    ticks.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        if (mq.matches) {
+          frames[i]?.scrollIntoView({ block: 'center' });
+          return;
+        }
+        const r = root.getBoundingClientRect();
+        const span = r.height - window.innerHeight;
+        window.scrollTo({ top: window.scrollY + r.top + (span * i) / (frames.length - 1), behavior: 'smooth' });
+      }),
+    );
+    update();
+  });
+</script>
+
+<style>
+  .pt-strip {
+    position: relative;
+    height: calc(var(--n) * 55svh + 100svh);
+  }
+  .ps-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: calc(var(--header-h) + 1.5rem) 2rem;
+  }
+  .ps-head {
+    display: grid;
+    gap: 1rem;
+  }
+  .ps-track {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    width: max-content;
+    padding-inline: max(var(--margin), (100vw - var(--max)) / 2);
+    will-change: transform;
+  }
+  .ps-frame {
+    flex: none;
+    width: clamp(17rem, 28vw, 24rem);
+    aspect-ratio: 4 / 5;
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.5s, border-color 0.5s;
+  }
+  .ps-frame.is-on {
+    transform: translateY(-14px) scale(1.03);
+    border-color: var(--accent);
+  }
+  .ps-perf {
+    height: 8px;
+    background: repeating-linear-gradient(90deg, var(--line-strong) 0 10px, transparent 10px 22px);
+    opacity: 0.6;
+  }
+  .ps-n {
+    font-size: clamp(3rem, 6vw, 5rem);
+    line-height: 1;
+    color: var(--accent);
+  }
+  .ps-name {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    line-height: 1;
+  }
+  .ps-frame p {
+    color: var(--fg-2);
+    font-size: 0.95rem;
+  }
+  .ps-bar {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .ps-line {
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .ps-line span {
+    display: block;
+    height: 2px;
+    margin-top: -0.5px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .ps-ticks {
+    display: flex;
+    justify-content: space-between;
+  }
+  .ps-tick {
+    background: none;
+    border: 0;
+    color: var(--fg-3);
+    font: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 0.25rem 0;
+  }
+  .ps-tick[aria-current] {
+    color: var(--fg);
+  }
+  .ps-tick:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (max-width: 960px), (prefers-reduced-motion: reduce) {
+    .pt-strip {
+      height: auto;
+    }
+    .ps-sticky {
+      position: relative;
+      height: auto;
+      padding-block: var(--space-xl);
+    }
+    .ps-track {
+      width: auto;
+      flex-direction: column;
+      padding-inline: var(--margin);
+      gap: 1rem;
+      margin-block: 2rem;
+    }
+    .ps-frame {
+      width: 100%;
+      aspect-ratio: auto;
+    }
+    .ps-bar {
+      display: none;
+    }
+  }
+</style>

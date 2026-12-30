@@ -1,0 +1,62 @@
+---
+/** Lab 01 — Gravity type: throwable letters and brand objects (scripts/lab/gravity.ts). */
+---
+<div class="gt" data-gravity>
+  <canvas class="gt-canvas" data-gravity-canvas data-cursor="Drag" aria-label="A physics playground: the letters of evolve and chrome and rose objects you can grab and throw." role="img"></canvas>
+  <div class="gt-ui">
+    <button type="button" class="lab-btn" data-gravity-toggle aria-pressed="false">Zero gravity</button>
+    <button type="button" class="lab-btn" data-gravity-reset>Drop again</button>
+    <span class="gt-hint">Grab and throw · press empty space for a shockwave</span>
+  </div>
+</div>
+<script>
+  import { THEME_EVENT } from '@/scripts/theme';
+  const root = document.querySelector<HTMLElement>('[data-gravity]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-gravity-canvas]');
+  if (root && canvas) {
+    new IntersectionObserver(async ([en], obs) => {
+      if (!en?.isIntersecting) return;
+      obs.disconnect();
+      const { createGravity } = await import('@/scripts/lab/gravity');
+      const g = createGravity(canvas, { reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+      const toggle = root.querySelector<HTMLButtonElement>('[data-gravity-toggle]')!;
+      toggle.addEventListener('click', () => {
+        const zero = toggle.getAttribute('aria-pressed') !== 'true';
+        toggle.setAttribute('aria-pressed', String(zero));
+        g.setGravity(!zero);
+      });
+      root.querySelector('[data-gravity-reset]')?.addEventListener('click', () => g.reset());
+      window.addEventListener(THEME_EVENT, () => requestAnimationFrame(g.refresh));
+    }, { rootMargin: '200px' }).observe(root);
+  }
+</script>
+<style>
+  .gt {
+    display: grid;
+    gap: 1rem;
+  }
+  .gt-canvas {
+    width: 100%;
+    height: clamp(22rem, 58vh, 36rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background:
+      radial-gradient(60% 50% at 50% 100%, color-mix(in srgb, var(--signature) 30%, transparent), transparent 70%),
+      var(--surface, transparent);
+    touch-action: none;
+    cursor: grab;
+  }
+  .gt-canvas:global(.is-grabbing) {
+    cursor: grabbing;
+  }
+  .gt-ui {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    align-items: center;
+  }
+  .gt-hint {
+    font-size: var(--fs-small);
+    color: var(--fg-3);
+  }
+</style>

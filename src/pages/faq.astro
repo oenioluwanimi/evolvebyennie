@@ -1,0 +1,79 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { generalFaqs } from '@/data/studio';
+import { categories, categoryHref } from '@/data/services';
+import { pricingDisclaimer } from '@/config/commerce';
+import { breadcrumbSchema, faqSchema } from '@/lib/seo/schema';
+import { slugify } from '@/utils/slug';
+
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'FAQ', href: '/faq' }];
+const groups = [
+  { title: 'The studio & pricing', faqs: generalFaqs },
+  {
+    title: 'Working together',
+    faqs: [
+      { q: 'What does a typical project look like?', a: 'Discovery, strategy, design, build, refinement, launch and then continued support. Each stage ends with something you can review, so there are no surprises at the end.' },
+      { q: 'How involved do I need to be?', a: 'Most involvement happens at the start (discovery and content) and at review points. We keep feedback rounds focused, and we tell you in advance when we need decisions.' },
+      { q: 'Who writes the content?', a: 'Either of us. You can supply copy, or we can write it as part of the project. Good content is often the difference between a nice site and a useful one.' },
+      { q: 'Can you work with my existing website?', a: 'Yes. We can redesign, improve or maintain an existing site — or tell you honestly if starting again would cost less in the long run.' },
+      { q: 'What happens after launch?', a: 'You receive a handover and guidance on making simple updates. Ongoing care plans are available if you would rather we handled updates, monitoring and improvements.' },
+    ],
+  },
+  {
+    title: 'Technical',
+    faqs: [
+      { q: 'Which platforms do you build on?', a: 'It depends on what you need to manage. Some projects suit a hand-built site; others need an online store or content system you can edit yourself. We recommend the simplest option that genuinely fits.' },
+      { q: 'Do you handle domains and hosting?', a: 'We can advise on and set them up, but domains, hosting and other third-party costs are paid separately, ideally in your own name so you stay in control.' },
+      { q: 'Will my website be accessible and fast?', a: 'We design and build with accessibility and performance in mind from the start, and test before launch. A formal accessibility audit is available as a separate service.' },
+      { q: 'Can you work with healthcare businesses?', a: 'Yes. We design careful, trustworthy digital experiences for clinics and practices. Our ordinary enquiry forms are not designed for medical information, and any system handling patient data needs its regulatory requirements confirmed before it is built.' },
+    ],
+  },
+];
+const all = groups.flatMap((g) => g.faqs);
+---
+<BaseLayout title="Frequently Asked Questions" description="Answers about working with Evolve by Ennie — pricing, payments, process, ownership, platforms, international clients and support." jsonLd={[breadcrumbSchema(crumbs), faqSchema(all)]}>
+  <PageHero title="Questions," accent="answered plainly." lede={pricingDisclaimer} crumbs={crumbs} size="h1" art="field" layout="centre" scene="faq" />
+  <section class="section faq-page" aria-label="Frequently asked questions">
+    <div class="container grid">
+      <nav class="fp-nav" aria-label="FAQ topics">
+        <ol role="list">
+          {groups.map((g, i) => <li><a href={`#${slugify(g.title)}`}><span class="idx">0{i + 1}</span>{g.title}</a></li>)}
+        </ol>
+        <p class="t-small t-subtle fp-more">Looking for a specific service? Each service page has its own questions — <a href={categoryHref(categories[0]!)}>start with websites</a> or <a href="/services">browse all services</a>.</p>
+      </nav>
+      <div class="fp-groups">
+        {groups.map((g) => (
+          <section aria-labelledby={slugify(g.title)} class="fp-group">
+            <h2 id={slugify(g.title)} class="t-h4 fp-title">{g.title}</h2>
+            <div class="accordion">
+              {g.faqs.map((f) => (
+                <details>
+                  <summary>{f.q}<span class="acc-icon" aria-hidden="true"></span></summary>
+                  <div class="acc-body"><p>{f.a}</p></div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+  <FinalCta />
+</BaseLayout>
+<style>
+  .faq-page { padding-top: 0; }
+  .fp-nav { grid-column: 1 / 4; position: sticky; top: calc(var(--header-h) + 2rem); align-self: start; display: grid; gap: 1.5rem; }
+  .fp-nav ol { display: grid; gap: 0.25rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+  .fp-nav a { display: flex; gap: 0.75rem; padding: 0.35rem 0; color: var(--fg-2); text-decoration: none; font-family: var(--font-display); }
+  .fp-nav a:hover { color: var(--fg); }
+  .fp-nav .idx { color: var(--accent); font-size: 0.8rem; padding-top: 0.15rem; }
+  .fp-groups { grid-column: 5 / -1; display: grid; gap: clamp(3rem, 6vw, 5rem); }
+  .fp-group { scroll-margin-top: calc(var(--header-h) + 2rem); }
+  .fp-title { margin-bottom: 1rem; scroll-margin-top: calc(var(--header-h) + 2rem); }
+  @media (max-width: 900px) {
+    .fp-nav, .fp-groups { grid-column: 1 / -1; }
+    .fp-nav { position: static; margin-bottom: 2.5rem; }
+  }
+</style>

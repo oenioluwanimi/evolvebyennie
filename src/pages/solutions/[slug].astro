@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { industries, type Industry } from '@/data/industries';
+import { itemsByIds, priceLabel } from '@/lib/pricing/display';
+import { categories, categoryHref } from '@/data/services';
+import { breadcrumbSchema, serviceSchema } from '@/lib/seo/schema';
+
+export function getStaticPaths() {
+  return industries.map((industry) => ({ params: { slug: industry.slug }, props: { industry } }));
+}
+const { industry } = Astro.props as { industry: Industry };
+const recs = itemsByIds(industry.recommended);
+const path = `/solutions/${industry.slug}`;
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Solutions', href: '/solutions' },
+  { name: industry.name, href: path },
+];
+const others = industries.filter((i) => i.slug !== industry.slug).slice(0, 4);
+---
+<BaseLayout
+  title={industry.metaTitle}
+  description={industry.metaDescription}
+  jsonLd={[breadcrumbSchema(crumbs), serviceSchema({ name: `Digital solutions for ${industry.name.toLowerCase()}`, description: industry.metaDescription, path, items: recs })]}
+>
+  <PageHero eyebrow={industry.name} title={industry.lede} lede={industry.intro} crumbs={crumbs} size="h1">
+    <a href={`/pricing?items=${industry.recommended.join(',')}#configurator`} class="btn btn-signature" data-magnetic="0.2">Start from our recommendation <Icon name="arrow" class="btn-arrow" /></a>
+  </PageHero>
+
+  <section class="section tone-inverse" aria-labelledby="ch-title">
+    <div class="container grid">
+      <div class="side">
+        <p class="eyebrow" data-reveal><span class="idx">(01)</span>Common challenges</p>
+        <h2 id="ch-title" class="t-h2" data-reveal="lines">What we hear <span class="tone-2">most often.</span></h2>
+      </div>
+      <ol role="list" class="ch-list" data-reveal="stagger">
+        {industry.challenges.map((c, i) => (
+          <li><span class="num">{String(i + 1).padStart(2, '0')}</span><div><h3 class="t-h4">{c.title}</h3><p>{c.body}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rec-title">
+    <div class="container grid">
+      <div class="side">
+        <p class="eyebrow" data-reveal><span class="idx">(02)</span>Recommended services</p>
+        <h2 id="rec-title" class="t-h2" data-reveal="lines">A sensible <span class="tone-2">starting point.</span></h2>
+        <p class="t-muted" data-reveal>A recommendation, not a prescription. We will adjust it to your size, budget and priorities.</p>
+      </div>
+      <ul role="list" class="rec-list" data-reveal="stagger">
+        {recs.map((r) => {
+          const cat = categories.find((c) => c.id === r.category);
+          return (
+            <li>
+              <a href={cat ? categoryHref(cat) : '/solutions'} class="rec">
+                <span class="rec-name">{r.name}</span>
+                <span class="rec-sum">{r.summary}</span>
+                <span class="rec-price num">{priceLabel(r)}{r.billing === 'monthly' ? ' / month' : ''}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="ap-title">
+    <div class="container grid">
+      <div class="side">
+        <h2 id="ap-title" class="t-h3" data-reveal>How we approach it</h2>
+      </div>
+      <div class="ap">
+        <ul role="list" class="ap-list" data-reveal="stagger">
+          {industry.approach.map((a) => <li>{a}</li>)}
+        </ul>
+        {industry.note && <div class="notice" data-kind="warning" data-reveal><p><strong>Please note.</strong> {industry.note}</p></div>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight others" aria-labelledby="ot-title">
+    <div class="container">
+      <h2 id="ot-title" class="eyebrow">Other industries</h2>
+      <ul role="list" class="ot-list">
+        {others.map((o) => <li><a href={`/solutions/${o.slug}`} class="link">{o.name} <Icon name="arrow" /></a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <FinalCta />
+</BaseLayout>
+
+<style>
+  .side { grid-column: 1 / 5; display: grid; gap: 1rem; align-content: start; }
+  .ch-list, .rec-list, .ap { grid-column: 6 / -1; }
+  .ch-list { border-top: 1px solid var(--line-strong); }
+  .ch-list li { display: grid; grid-template-columns: 3rem 1fr; padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
+  .ch-list .num { color: var(--accent); font-size: 0.85rem; padding-top: 0.3rem; }
+  .ch-list p { color: var(--fg-2); margin-top: 0.4rem; }
+  .rec-list { border-top: 1px solid var(--line-strong); }
+  .rec { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1.5rem; padding: 1.2rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .rec-name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+  .rec-sum { grid-column: 1; font-size: 0.88rem; color: var(--fg-3); }
+  .rec-price { grid-row: 1; grid-column: 2; white-space: nowrap; }
+  .rec:hover .rec-name { color: var(--accent); }
+  .ap { display: grid; gap: 1.5rem; }
+  .ap-list { display: grid; gap: 0.75rem; }
+  .ap-list li { padding-left: 1.5rem; position: relative; color: var(--fg-2); }
+  .ap-list li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 0.7rem; height: 1px; background: var(--accent); }
+  .ot-list { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; }
+  @media (max-width: 960px) {
+    .side, .ch-list, .rec-list, .ap { grid-column: 1 / -1; }
+    .ch-list, .rec-list, .ap { margin-top: 2rem; }
+  }
+</style>

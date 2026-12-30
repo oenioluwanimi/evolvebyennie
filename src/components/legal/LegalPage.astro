@@ -1,0 +1,28 @@
+---
+/** Shared shell for legal documents. Both are drafts pending professional review. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import { breadcrumbSchema } from '@/lib/seo/schema';
+interface Props { title: string; accent: string; description: string; path: string; updated: string }
+const { title, accent, description, path, updated } = Astro.props;
+const crumbs = [{ name: 'Home', href: '/' }, { name: `${title} ${accent}`.replace(/[.,]$/, ''), href: path }];
+---
+<BaseLayout title={`${title} ${accent}`.replace(/[.,]$/, '')} description={description} jsonLd={[breadcrumbSchema(crumbs)]}>
+  <PageHero title={title} accent={accent} crumbs={crumbs} size="h1">
+    <p class="t-small t-subtle">Last updated {updated}</p>
+  </PageHero>
+  <section class="section legal" aria-label="Document">
+    <div class="container grid">
+      <div class="legal-body">
+        <p class="notice legal-draft" role="note"><span><strong>Draft for review.</strong> This document is a working draft prepared for the studio owner and has not yet been reviewed by a qualified legal adviser. It will be updated before the website is formally launched.</span></p>
+        <div class="prose"><slot /></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .legal { padding-top: 0; }
+  .legal-body { grid-column: 3 / 11; }
+  .legal-draft { margin-bottom: 2.5rem; }
+  @media (max-width: 960px) { .legal-body { grid-column: 1 / -1; } }
+</style>

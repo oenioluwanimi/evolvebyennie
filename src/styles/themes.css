@@ -1,0 +1,109 @@
+/* ───────────────────────────────────────────────────────────
+   Themes. Dark = cinematic default; Light = editorial publication.
+   `.tone-inverse` flips a section relative to the active theme;
+   `.tone-signature` is the oxblood stage, used sparingly.
+   ─────────────────────────────────────────────────────────── */
+
+:root,
+:root[data-theme='light'] .tone-inverse {
+  color-scheme: dark;
+  --bg: var(--c-obsidian);
+  --bg-2: var(--c-obsidian-850);
+  --bg-3: var(--c-obsidian-800);
+  --fg: var(--c-ivory);
+  --fg-2: rgb(245 241 232 / 0.74);
+  --fg-3: rgb(245 241 232 / 0.56);
+  --line: rgb(245 241 232 / 0.12);
+  --line-strong: rgb(245 241 232 / 0.3);
+  /* Boundaries of interactive controls (fields, checkboxes): ≥ 3:1 against every surface of this tone (WCAG 1.4.11). Decorative rules keep --line-strong. */
+  --line-control: rgb(245 241 232 / 0.42);
+  --accent: var(--c-rose);
+  --accent-2: var(--c-rose-200);
+  --signature: var(--c-oxblood);
+  --signature-strong: var(--c-oxblood-600);
+  --on-signature: var(--c-ivory);
+  --btn-bg: var(--c-ivory);
+  --btn-fg: var(--c-obsidian);
+  --btn-hover-bg: var(--c-rose);
+  --glass-bg: rgb(23 23 26 / 0.58);
+  --glass-bg-strong: rgb(23 23 26 / 0.82);
+  --glass-border: rgb(245 241 232 / 0.13);
+  --glass-highlight: rgb(255 255 255 / 0.09);
+  --glass-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.8);
+  --focus: var(--c-rose);
+  --success: #9fd3b2;
+  --warning: #ebc983;
+  --error: #f2a8b1;
+  --selection-bg: var(--c-oxblood);
+  --selection-fg: var(--c-ivory);
+  --grain-opacity: 0.07;
+  --metal-a: #f5f1e8;
+  --metal-b: #8f939b;
+  --metal-c: #d6b4be;
+}
+
+:root[data-theme='light'],
+:root:not([data-theme='light']) .tone-inverse {
+  color-scheme: light;
+  --bg: var(--c-ivory);
+  --bg-2: var(--c-ivory-150);
+  --bg-3: var(--c-ivory-200);
+  --fg: var(--c-obsidian);
+  --fg-2: rgb(17 17 19 / 0.76);
+  --fg-3: rgb(17 17 19 / 0.64); /* ≥ 4.5:1 on ivory, ivory-150 and ivory-200 */
+  --line: rgb(17 17 19 / 0.13);
+  --line-strong: rgb(17 17 19 / 0.32);
+  --line-control: rgb(17 17 19 / 0.54);
+  --accent: var(--c-oxblood);
+  --accent-2: var(--c-oxblood-600);
+  --signature: var(--c-oxblood);
+  --signature-strong: var(--c-oxblood-800);
+  --on-signature: var(--c-ivory);
+  --btn-bg: var(--c-obsidian);
+  --btn-fg: var(--c-ivory);
+  --btn-hover-bg: var(--c-oxblood);
+  --glass-bg: rgb(245 241 232 / 0.62);
+  --glass-bg-strong: rgb(245 241 232 / 0.88);
+  --glass-border: rgb(17 17 19 / 0.12);
+  --glass-highlight: rgb(255 255 255 / 0.7);
+  --glass-shadow: 0 30px 70px -40px rgb(60 30 40 / 0.35);
+  --focus: var(--c-oxblood);
+  --success: #2c6a45;
+  --warning: #835400;
+  --error: #a3242f;
+  --selection-bg: var(--c-oxblood);
+  --selection-fg: var(--c-ivory);
+  --grain-opacity: 0.05;
+  --metal-a: #651d32;
+  --metal-b: #c6c9cf;
+  --metal-c: #111113;
+}
+
+/* Signature oxblood stage */
+.tone-signature {
+  color-scheme: dark;
+  --bg: var(--c-oxblood);
+  --bg-2: var(--c-oxblood-800);
+  --bg-3: var(--c-oxblood-600);
+  --fg: var(--c-ivory);
+  --fg-2: rgb(245 241 232 / 0.8);
+  --fg-3: rgb(245 241 232 / 0.7); /* ≥ 4.5:1 on oxblood and oxblood-600 */
+  --line: rgb(245 241 232 / 0.2);
+  --line-strong: rgb(245 241 232 / 0.42);
+  --line-control: rgb(245 241 232 / 0.54);
+  --accent: var(--c-rose);
+  --accent-2: var(--c-rose-200);
+  --btn-bg: var(--c-ivory);
+  --btn-fg: var(--c-oxblood);
+  --btn-hover-bg: var(--c-rose);
+  --focus: var(--c-ivory);
+  --glass-bg: rgb(42 11 21 / 0.4);
+  --glass-border: rgb(245 241 232 / 0.2);
+}
+
+.tone-inverse,
+.tone-signature,
+.tone-base {
+  background-color: var(--bg);
+  color: var(--fg);
+}

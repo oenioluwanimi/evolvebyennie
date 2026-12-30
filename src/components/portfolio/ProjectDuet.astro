@@ -1,0 +1,275 @@
+---
+/**
+ * Project duet — the two live projects as large cinematic panels.
+ *
+ *  - Scroll: each image opens from a narrow slit to full frame and settles from a slow zoom
+ *    (CSS scroll-driven animation; progressive enhancement, static where unsupported).
+ *  - Pointer: the image drifts against the cursor and liquefies with pointer speed.
+ *  - Identity: hovering or focusing a project washes the surrounding section in that project's
+ *    own palette, so moving between them is moving between two art directions.
+ *
+ * Everything is real content: the case-study link, the live-site link and a capture of the site.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
+import { projectStatusLabel } from '@/lib/projects';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+const hostOf = (u?: string) => (u ? new URL(u).host : '');
+---
+<div class="pd" data-duet>
+  {projects.map((p, i) => (
+    <article
+      class:list={['pd-panel', `pd-${i % 2 ? 'b' : 'a'}`]}
+      data-duet-panel
+      style={`--p-bg:${p.data.palette.bg};--p-fg:${p.data.palette.fg};--p-accent:${p.data.palette.accent}`}
+      aria-labelledby={`duet-${p.id}`}
+    >
+      <a href={`/work/${p.id}`} class="pd-media" data-cursor="View project" data-displace="38" tabindex="-1" aria-hidden="true">
+        {p.data.cover && (
+          <Image src={p.data.cover} alt="" widths={[640, 960, 1400, 1800]} sizes="(max-width: 860px) 100vw, 46vw" class="pd-img" />
+        )}
+        <span class="pd-sheen"></span>
+      </a>
+      <div class="pd-body">
+        <p class="pd-n num">0{i + 1} <span class="status">{projectStatusLabel(p.data.status)}</span></p>
+        <h3 class="pd-title" id={`duet-${p.id}`} data-velocity-skew>
+          <a href={`/work/${p.id}`} class="pd-title-link">{p.data.title}</a>
+        </h3>
+        <p class="pd-industry">{p.data.industry}</p>
+        <p class="pd-summary">{p.data.summary}</p>
+        <div class="pd-actions">
+          <a href={`/work/${p.id}`} class="link link-underlined">Read the case study <Icon name="arrow" class="btn-arrow" /></a>
+          {p.data.liveUrl && (
+            <a href={p.data.liveUrl} target="_blank" rel="noopener noreferrer" class="pd-live" data-cursor="Visit">
+              {hostOf(p.data.liveUrl)} <Icon name="external" /><span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  ))}
+</div>
+
+<script>
+  import { initDisplace } from '@/scripts/displace';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const duet of document.querySelectorAll<HTMLElement>('[data-duet]')) {
+    const section = duet.closest<HTMLElement>('section') ?? duet;
+    section.classList.add('duet-host');
+    const panels = Array.from(duet.querySelectorAll<HTMLElement>('[data-duet-panel]'));
+    let leaveTimer = 0;
+
+    const wash = (panel: HTMLElement | null) => {
+      clearTimeout(leaveTimer);
+      if (!panel) {
+        leaveTimer = window.setTimeout(() => {
+          section.classList.remove('is-washed');
+          panels.forEach((p) => p.classList.remove('is-dim', 'is-lit'));
+        }, 120);
+        return;
+      }
+      const cs = panel.style;
+      section.style.setProperty('--wash-bg', cs.getPropertyValue('--p-bg'));
+      section.style.setProperty('--wash-fg', cs.getPropertyValue('--p-fg'));
+      section.style.setProperty('--wash-accent', cs.getPropertyValue('--p-accent'));
+      section.classList.add('is-washed');
+      panels.forEach((p) => {
+        p.classList.toggle('is-lit', p === panel);
+        p.classList.toggle('is-dim', p !== panel);
+      });
+    };
+
+    for (const panel of panels) {
+      panel.addEventListener('pointerenter', () => wash(panel));
+      panel.addEventListener('pointerleave', () => wash(null));
+      panel.addEventListener('focusin', () => wash(panel));
+      panel.addEventListener('focusout', () => wash(null));
+      if (reduce) continue;
+      const media = panel.querySelector<HTMLElement>('.pd-media')!;
+      media.addEventListener('pointermove', (e) => {
+        const r = media.getBoundingClientRect();
+        media.style.setProperty('--px', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        media.style.setProperty('--py', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+      });
+      media.addEventListener('pointerleave', () => {
+        media.style.setProperty('--px', '0');
+        media.style.setProperty('--py', '0');
+      });
+    }
+    initDisplace(duet);
+  }
+</script>
+
+<style>
+  .pd {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 4.5rem);
+    align-items: start;
+  }
+  .pd-b {
+    margin-top: clamp(4rem, 16vh, 12rem);
+  }
+  .pd-panel {
+    display: grid;
+    gap: 1.4rem;
+    transition: opacity 0.6s var(--ease-out), transform 0.9s var(--ease-evolve);
+  }
+  .pd-panel.is-dim {
+    opacity: 0.38;
+    transform: scale(0.985);
+  }
+  .pd-media {
+    --px: 0;
+    --py: 0;
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: var(--p-bg);
+    box-shadow: 0 60px 120px -60px rgb(0 0 0 / 0.7);
+  }
+  .pd-media :global(.pd-img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0% 0%;
+    scale: 1.08;
+    translate: calc(var(--px) * -14px) calc(var(--py) * -10px);
+    transition: translate 0.9s var(--ease-out), scale 1.2s var(--ease-evolve);
+  }
+  .pd-panel.is-lit .pd-media :global(.pd-img) {
+    scale: 1.12;
+  }
+  /* A band of light that follows the pointer across the glass. */
+  .pd-sheen {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(40% 60% at calc(50% + var(--px) * 40%) calc(50% + var(--py) * 40%), rgb(255 255 255 / 0.16), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+  .pd-panel.is-lit .pd-sheen {
+    opacity: 1;
+  }
+  .pd-n {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--fg-3);
+  }
+  .pd-title {
+    font-size: clamp(3rem, 7vw, 7.5rem);
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+  }
+  .pd-title-link {
+    text-decoration: none;
+    color: inherit;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.6s var(--ease-evolve);
+  }
+  .pd-title-link:hover,
+  .pd-title-link:focus-visible {
+    background-size: 100% 2px;
+  }
+  .pd-industry {
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .pd-summary {
+    max-width: 46ch;
+    color: var(--fg-2);
+  }
+  .pd-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    align-items: center;
+    margin-top: 0.25rem;
+  }
+  .pd-actions .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+  }
+  .pd-actions :global(.btn-arrow) {
+    width: 1em;
+    height: 1em;
+  }
+  .pd-live {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: var(--fs-small);
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+  .pd-live:hover {
+    color: var(--fg);
+  }
+
+  /* The section takes on the hovered project's identity. */
+  :global(.duet-host) {
+    transition: background-color 0.9s var(--ease-out), color 0.9s var(--ease-out);
+  }
+  :global(.duet-host.is-washed) {
+    background-color: var(--wash-bg);
+    color: var(--wash-fg);
+    color-scheme: dark;
+    --fg: var(--wash-fg);
+    --fg-2: color-mix(in srgb, var(--wash-fg) 74%, transparent);
+    --fg-3: color-mix(in srgb, var(--wash-fg) 52%, transparent);
+    --line: color-mix(in srgb, var(--wash-fg) 14%, transparent);
+    --accent: var(--wash-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .pd-media {
+        animation: pd-open linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+      @keyframes pd-open {
+        from {
+          clip-path: inset(44% 22% 44% 22% round 40px);
+        }
+        to {
+          clip-path: inset(0 0 0 0 round var(--radius-m));
+        }
+      }
+      .pd-body {
+        animation: pd-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 40%;
+      }
+      @keyframes pd-rise {
+        from {
+          opacity: 0;
+          transform: translateY(3rem);
+        }
+      }
+    }
+  }
+
+  @media (max-width: 860px) {
+    .pd {
+      grid-template-columns: 1fr;
+    }
+    .pd-b {
+      margin-top: var(--space-l);
+    }
+  }
+</style>

@@ -1,0 +1,495 @@
+---
+/**
+ * Quest Calm — art direction: warm, human, unhurried. Deep green evenings and ivory pages,
+ * the serif doing the talking, soft arches instead of hard frames. The breathing module
+ * breathes at the site's own "Soften" rhythm (in for four, out for six). Every image is a
+ * capture of the live website.
+ */
+import { Image } from 'astro:assets';
+import BrowserFrame from '../BrowserFrame.astro';
+import PhoneFrame from '../PhoneFrame.astro';
+import Icon from '@/components/ui/Icon.astro';
+import hero from '@/assets/work/quest-calm/hero.webp';
+import loud from '@/assets/work/quest-calm/loud.webp';
+import what from '@/assets/work/quest-calm/what.webp';
+import therapist from '@/assets/work/quest-calm/therapist.webp';
+import breatheIn from '@/assets/work/quest-calm/breathe-in.webp';
+import breatheOut from '@/assets/work/quest-calm/breathe-out.webp';
+import sanctuary from '@/assets/work/quest-calm/sanctuary.webp';
+import services from '@/assets/work/quest-calm/services.webp';
+import approach from '@/assets/work/quest-calm/approach.webp';
+import journey from '@/assets/work/quest-calm/journey.webp';
+import mHero from '@/assets/work/quest-calm/m-hero.webp';
+import mWhat from '@/assets/work/quest-calm/m-what.webp';
+import mTherapist from '@/assets/work/quest-calm/m-therapist.webp';
+import mJourney from '@/assets/work/quest-calm/m-journey.webp';
+
+interface Props {
+  url: string;
+}
+const { url } = Astro.props;
+const statements = [
+  'I feel overwhelmed',
+  'I’m struggling with anxiety',
+  'Life feels heavy and grey',
+  'I’m navigating loss',
+  'I want to break unhealthy patterns',
+  'My relationships are strained',
+  'I want to understand myself better',
+  'I just need someone to talk to',
+];
+---
+<div class="qc">
+  <!-- A — opening: an arch and a circle, overlapping like pages laid on a table -->
+  <section class="qc-open container" aria-label="The homepage">
+    <figure class="qc-arch">
+      <Image src={hero} alt="The Quest Calm homepage on deep green: “Find your way back to calm.” beside a softly lit rose-coloured sculptural form, with Book a consultation and Take a moment to breathe." widths={[640, 960, 1400, 2000]} sizes="(max-width: 860px) 100vw, 62vw" loading="eager" />
+    </figure>
+    <figure class="qc-circle">
+      <Image src={loud} alt="The scroll moment “Sometimes, life gets loud.”: words such as racing thoughts, grief and on edge scattered around the form." widths={[480, 800, 1200]} sizes="(max-width: 860px) 70vw, 30vw" />
+    </figure>
+    <div class="qc-open-copy">
+      <p class="qc-kicker">Fig. A — Arrival</p>
+      <p class="qc-quote serif">“Scroll, and let the noise settle.”</p>
+      <p class="qc-p">The homepage opens calm, gets loud for a moment — the words people carry — and then quietens as the form turns from rose to sage.</p>
+    </div>
+  </section>
+
+  <!-- B — the breathing space, breathing -->
+  <section class="qc-breathe" aria-labelledby="qc-breathe-title">
+    <div class="container qc-breathe-grid">
+      <div class="qc-breathe-copy">
+        <p class="qc-kicker">Fig. B — A moment of calm</p>
+        <h2 id="qc-breathe-title" class="qc-h serif">A breathing space that <em>breathes.</em></h2>
+        <p class="qc-p">Three gentle rhythms, one to five minutes, sound off by default. The form swells and settles with the count. Shown here at the site’s own <em>Soften</em> rhythm: in for four, out for six.</p>
+        <div class="qc-mini">
+          <BrowserFrame src={sanctuary} alt="The “A moment of calm” page: a small sanctuary with a glowing sphere inviting you to begin." url={url} tone="dark" sizes="(max-width: 860px) 90vw, 30vw" />
+        </div>
+      </div>
+      <div class="qc-breath">
+        <figure class="qc-breath-frame">
+          <Image src={breatheIn} alt="The guided breathing screen showing “Breathe in” across a luminous, pearl-coloured form." widths={[800, 1400, 2000]} sizes="(max-width: 860px) 100vw, 58vw" class="qc-b-in" />
+          <Image src={breatheOut} alt="The same screen a moment later: “Breathe out”, the form now warm peach." widths={[800, 1400, 2000]} sizes="(max-width: 860px) 100vw, 58vw" class="qc-b-out" />
+        </figure>
+        <p class="qc-breath-cue" aria-hidden="true"><span class="in">In · 4</span><span class="out">Out · 6</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- C — "What brings you here?" -->
+  <section class="qc-what container" aria-labelledby="qc-what-title">
+    <div class="qc-what-head">
+      <p class="qc-kicker">Fig. C — A gentle guide</p>
+      <h2 id="qc-what-title" class="qc-h serif">What brings <em>you</em> here?</h2>
+      <p class="qc-p">Instead of an intake form: eight honest statements. Choosing one offers a few kind sentences, the services that may help and something to read — and it says plainly that this is not an assessment.</p>
+    </div>
+    <ul role="list" class="qc-statements" aria-label="The eight statements on the site">
+      {statements.map((s, i) => <li class:list={{ 'is-chosen': i === 3 }}>{s}</li>)}
+    </ul>
+    <div class="qc-what-frames">
+      <BrowserFrame src={what} alt="The “What brings you here?” section with “I’m navigating loss” chosen: a response about grief, suggested support (grief counselling, trauma therapy) and a related article, beside a photograph." url={url} tone="light" sizes="(max-width: 860px) 100vw, 64vw" class="qc-what-desk" />
+      <PhoneFrame src={mWhat} alt="The guide on a phone: statements as chips, the chosen response in a soft card." finish="sand" class="qc-what-phone" />
+    </div>
+  </section>
+
+  <!-- D — people and approach -->
+  <section class="qc-people container" aria-label="Therapist, services and approach">
+    <figure class="qc-arch qc-arch-sm">
+      <Image src={therapist} alt="The Meet the therapist page: Mojisola Adebimpe Oladele’s name set large in serif beside an arched portrait on deep green." widths={[640, 960, 1400]} sizes="(max-width: 860px) 100vw, 44vw" />
+    </figure>
+    <div class="qc-people-copy">
+      <p class="qc-kicker">Fig. D — People, then process</p>
+      <h2 class="qc-h serif">From overwhelm<br />to <em>steady ground.</em></h2>
+      <p class="qc-p">The counsellor is introduced as a person first. Services are grouped into five plain-language areas, and the approach unfolds in four steps — Arrive, Understand, Restore, Grow.</p>
+    </div>
+    <div class="qc-people-frames">
+      <BrowserFrame src={services} alt="Services grouped as “Support for the seasons that weigh on us”: emotional wellbeing and trauma and loss, each with tags." url={url} tone="light" sizes="(max-width: 860px) 100vw, 40vw" />
+      <BrowserFrame src={approach} alt="The approach step “Steadiness, one step at a time” beside a softly shaded sphere inside fine orbit lines." url={url} tone="light" sizes="(max-width: 860px) 100vw, 40vw" />
+    </div>
+  </section>
+
+  <!-- E — mobile, laid out like stones on a path -->
+  <section class="qc-path" aria-labelledby="qc-path-title">
+    <div class="container qc-path-grid">
+      <div>
+        <p class="qc-kicker">Fig. E — On a phone</p>
+        <h2 id="qc-path-title" class="qc-h serif">One gentle step<br />at a time.</h2>
+        <a class="btn btn-qc" href={url} target="_blank" rel="noopener noreferrer" data-cursor="Visit live site">Visit live website <Icon name="external" class="btn-arrow" /><span class="visually-hidden"> (opens in a new tab)</span></a>
+      </div>
+      <div class="qc-path-phones">
+        <PhoneFrame src={mHero} alt="Quest Calm on a phone: “Find your way back to calm.” with Book a consultation." finish="sand" class="s1" />
+        <PhoneFrame src={mTherapist} alt="The counsellor’s introduction on a phone, with her areas of focus." finish="sand" class="s2" />
+        <PhoneFrame src={mJourney} alt="The closing journey image on a phone: “Healing is rarely a straight line.”" finish="sand" class="s3" />
+      </div>
+    </div>
+    <figure class="qc-journey">
+      <Image src={journey} alt="A full-width photograph of a woman on a grassy hillside under a pale sky, with the words “Healing is rarely a straight line. It is a path walked one gentle step at a time — and you don’t have to walk it alone.”" widths={[960, 1600, 2400]} sizes="100vw" />
+    </figure>
+  </section>
+</div>
+
+<style>
+  /* Quest Calm's own stage: ivory paper, deep green, a terracotta-rose accent. */
+  .qc {
+    --qc-ivory: #efe9dd;
+    --qc-green: #16211c;
+    --qc-rose: #c9967a;
+    /* The same copper, deepened for large type on ivory (3.6:1; the original reads 2.1:1 there). */
+    --qc-rose-ink: #a06d50;
+    color-scheme: light;
+    --fg: #1d2722;
+    --fg-2: rgb(29 39 34 / 0.75);
+    --fg-3: rgb(29 39 34 / 0.68); /* ≥ 4.5:1 on the ivory ground */
+    --line: rgb(29 39 34 / 0.14);
+    background: var(--qc-ivory);
+    color: var(--fg);
+    padding-block: var(--space-xl) 0;
+    overflow: clip;
+  }
+  .qc-kicker {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--fg-3);
+  }
+  .qc-h {
+    margin-top: 0.75rem;
+    font-size: clamp(2.4rem, 4.8vw, 4.6rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.015em;
+  }
+  .qc-h em {
+    color: var(--qc-rose-ink);
+  }
+  .qc-p {
+    margin-top: 1rem;
+    max-width: 42ch;
+    color: var(--fg-2);
+  }
+  .qc-p em {
+    font-style: italic;
+  }
+
+  /* A */
+  .qc-open {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: end;
+  }
+  .qc-arch {
+    margin: 0;
+    grid-column: 1 / 9;
+    grid-row: 1;
+    border-radius: 999px 999px 18px 18px / 38% 38% 18px 18px;
+    overflow: hidden;
+    aspect-ratio: 16 / 11;
+    box-shadow: 0 50px 100px -50px rgb(22 33 28 / 0.6);
+  }
+  .qc-arch :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0% 60%;
+  }
+  .qc-circle {
+    margin: 0;
+    grid-column: 7 / 11;
+    grid-row: 1;
+    align-self: end;
+    translate: 0 18%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 10px solid var(--qc-ivory);
+    box-shadow: 0 40px 80px -40px rgb(22 33 28 / 0.55);
+  }
+  .qc-circle :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    scale: 1.12;
+  }
+  .qc-open-copy {
+    grid-column: 10 / -1;
+    grid-row: 1;
+    align-self: start;
+  }
+  .qc-quote {
+    margin-top: 1rem;
+    font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+    font-style: italic;
+    line-height: 1.15;
+    color: var(--qc-green);
+  }
+
+  /* B */
+  .qc-breathe {
+    margin-top: var(--space-2xl);
+    padding-block: var(--space-xl);
+    background: radial-gradient(70% 80% at 70% 50%, #24352c, var(--qc-green) 70%);
+    color: var(--qc-ivory);
+    --fg: var(--qc-ivory);
+    --fg-2: rgb(239 233 221 / 0.75);
+    --fg-3: rgb(239 233 221 / 0.62);
+    --qc-rose-ink: var(--qc-rose);
+    color-scheme: dark;
+  }
+  .qc-breathe-grid {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: var(--gutter);
+    align-items: center;
+  }
+  .qc-mini {
+    margin-top: 2rem;
+    max-width: 22rem;
+  }
+  .qc-breath {
+    position: relative;
+  }
+  .qc-breath-frame {
+    position: relative;
+    margin: 0;
+    border-radius: 50% 50% 24px 24px / 34% 34% 24px 24px;
+    overflow: hidden;
+    aspect-ratio: 16 / 11;
+    box-shadow: 0 60px 120px -60px rgb(0 0 0 / 0.8);
+  }
+  .qc-breath-frame :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 42%;
+  }
+  .qc-breath-frame :global(.qc-b-out) {
+    opacity: 0;
+  }
+  .qc-breath-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    translate: -50% 0;
+    display: grid;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--qc-ivory);
+  }
+  .qc-breath-cue span {
+    grid-area: 1 / 1;
+    text-align: center;
+  }
+  .qc-breath-cue .out {
+    opacity: 0;
+  }
+  /* 10 s cycle: 4 s in (40%), 6 s out (60%). The frame itself swells and settles. */
+  @media (prefers-reduced-motion: no-preference) {
+    .qc-breath-frame {
+      animation: qc-swell 10s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+    .qc-breath-frame :global(.qc-b-out) {
+      animation: qc-out 10s linear infinite;
+    }
+    .qc-breath-cue .in {
+      animation: qc-cue-in 10s linear infinite;
+    }
+    .qc-breath-cue .out {
+      animation: qc-out 10s linear infinite;
+    }
+  }
+  @keyframes qc-swell {
+    0% { transform: scale(0.97); }
+    40% { transform: scale(1.015); }
+    100% { transform: scale(0.97); }
+  }
+  @keyframes qc-out {
+    0%, 36% { opacity: 0; }
+    44%, 94% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes qc-cue-in {
+    0%, 36% { opacity: 1; }
+    44%, 94% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  /* C */
+  .qc-what {
+    margin-top: var(--space-2xl);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-l);
+  }
+  .qc-what-head {
+    grid-column: 1 / 6;
+  }
+  .qc-statements {
+    grid-column: 7 / -1;
+    align-self: end;
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .qc-statements li {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    color: var(--fg-2);
+  }
+  .qc-statements li.is-chosen {
+    background: var(--qc-green);
+    border-color: var(--qc-green);
+    color: var(--qc-ivory);
+    font-style: italic;
+  }
+  .qc-what-frames {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: end;
+  }
+  .qc-what-frames :global(.qc-what-desk) {
+    grid-column: 1 / 10;
+    grid-row: 1;
+  }
+  .qc-what-frames :global(.qc-what-phone) {
+    grid-column: 9 / 12;
+    grid-row: 1;
+    margin-bottom: -3rem;
+  }
+
+  /* D */
+  .qc-people {
+    margin-top: var(--space-2xl);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-l);
+    align-items: center;
+  }
+  .qc-arch-sm {
+    grid-column: 1 / 8;
+    aspect-ratio: 16 / 11;
+  }
+  .qc-arch-sm :global(img) {
+    object-position: 20% 50%;
+  }
+  .qc-people-copy {
+    grid-column: 9 / -1;
+  }
+  .qc-people-frames {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gutter);
+  }
+  .qc-people-frames > :global(:last-child) {
+    margin-top: 12%;
+  }
+
+  /* E */
+  .qc-path {
+    margin-top: var(--space-2xl);
+  }
+  .qc-path-grid {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: var(--gutter);
+    align-items: center;
+    padding-bottom: var(--space-xl);
+  }
+  .qc-path .btn {
+    margin-top: 1.75rem;
+  }
+  .btn-qc {
+    background: var(--qc-green);
+    color: var(--qc-ivory);
+    --btn-hover-bg: #2a3d33;
+  }
+  .qc-path-phones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.75rem, 2vw, 2rem);
+    align-items: start;
+  }
+  .qc-path-phones :global(.s1) {
+    margin-top: 5rem;
+  }
+  .qc-path-phones :global(.s2) {
+    margin-top: 0;
+  }
+  .qc-path-phones :global(.s3) {
+    margin-top: 3rem;
+  }
+  .qc-journey {
+    margin: 0;
+    aspect-ratio: 2400 / 1322;
+    overflow: hidden;
+  }
+  .qc-journey :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+
+  @media (max-width: 860px) {
+    .qc-open,
+    .qc-breathe-grid,
+    .qc-what,
+    .qc-people,
+    .qc-path-grid {
+      grid-template-columns: 1fr;
+    }
+    .qc-arch,
+    .qc-circle,
+    .qc-open-copy,
+    .qc-what-head,
+    .qc-statements,
+    .qc-people-copy,
+    .qc-arch-sm {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    .qc-circle {
+      width: 62%;
+      justify-self: end;
+      translate: 0 -30%;
+      margin-bottom: -15%;
+    }
+    .qc-what-frames :global(.qc-what-desk),
+    .qc-what-frames :global(.qc-what-phone) {
+      grid-column: 1 / -1;
+      grid-row: auto;
+    }
+    .qc-what-frames :global(.qc-what-phone) {
+      width: 55%;
+      justify-self: end;
+      margin: -25% 0 0;
+    }
+    .qc-people-frames {
+      grid-template-columns: 1fr;
+    }
+    .qc-people-frames > :global(:last-child) {
+      margin-top: 0;
+    }
+    .qc-journey {
+      aspect-ratio: 4 / 3;
+    }
+    .qc-journey :global(img) {
+      object-position: 0% 100%;
+    }
+  }
+</style>

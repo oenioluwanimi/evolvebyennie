@@ -1,0 +1,51 @@
+---
+/** Itemised list of individual services and add-ons — compact, scannable, priced from the catalogue. */
+import Icon from '@/components/ui/Icon.astro';
+import { priceLabel } from '@/lib/pricing/display';
+import type { CatalogueItem } from '@/types/catalogue';
+interface Props { items: CatalogueItem[]; title: string; caption?: string }
+const { items, title, caption } = Astro.props;
+---
+<div class="pl">
+  <div class="pl-head">
+    <h3 class="t-h4">{title}</h3>
+    {caption && <p class="t-subtle t-small">{caption}</p>}
+  </div>
+  <ul role="list" class="pl-list">
+    {items.map((i) => (
+      <li>
+        <a href={`/pricing?add=${i.id}#configurator`} class="pl-row" aria-label={`${i.name}, ${priceLabel(i)}${i.billing === 'monthly' ? ' per month' : ''}. Add to estimate`}>
+          <span class="pl-name">{i.name}{i.availability === 'consultation' && <span class="pl-tag">Consultation</span>}</span>
+          <span class="pl-sum">{i.summary}</span>
+          <span class="pl-price num">{priceLabel(i)}{i.billing === 'monthly' && <small> / month</small>}</span>
+          <span class="pl-add" aria-hidden="true"><Icon name="plus" /></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+<style>
+  .pl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
+  .pl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto 1.5rem;
+    gap: 0.4rem 1.5rem;
+    align-items: baseline;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .pl-name { font-family: var(--font-display); font-weight: 500; }
+  .pl-tag { margin-left: 0.6rem; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .pl-sum { font-size: 0.875rem; color: var(--fg-3); }
+  .pl-price { white-space: nowrap; text-align: right; }
+  .pl-price small { color: var(--fg-3); font-size: 0.78em; }
+  .pl-add { justify-self: end; opacity: 0.5; transition: opacity var(--dur-fast), transform var(--dur-base) var(--ease-out); }
+  .pl-row:hover .pl-add { opacity: 1; transform: rotate(90deg); }
+  .pl-row:hover .pl-name { color: var(--accent); }
+  @media (max-width: 760px) {
+    .pl-row { grid-template-columns: 1fr auto; }
+    .pl-sum { grid-column: 1 / -1; grid-row: 2; }
+    .pl-add { display: none; }
+  }
+</style>

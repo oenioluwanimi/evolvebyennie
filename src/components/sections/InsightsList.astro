@@ -1,0 +1,95 @@
+---
+import { getArticles, relatedTo } from '@/lib/journal';
+import Icon from '@/components/ui/Icon.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { readingTime, formatDate } from '@/lib/content';
+
+interface Props { limit?: number; index?: string; tone?: string; heading?: boolean; exclude?: string; title?: string }
+const { limit = 4, index = '09', tone = 'tone-inverse', heading = true, exclude, title = 'Useful thinking,' } = Astro.props;
+const all = await getArticles();
+const current = exclude ? all.find((a) => a.id === exclude) : undefined;
+// Beside an article: its related reading. Elsewhere: the latest pieces. getArticles() already
+// leaves drafts out of production builds; on the local server they appear so the owner can review
+// the page as it will look. With nothing to show, the section is left out rather than shown empty.
+const posts = current ? relatedTo(current, all, limit) : all.slice(0, limit);
+---
+{posts.length > 0 && (
+<section class:list={['section insights-list', tone]} aria-labelledby={`insights-${index}`}>
+  <div class="container">
+    {heading && <SectionHeading eyebrow="The Evolve Journal" index={index} title={title} accent="written plainly." id={`insights-${index}`} align="split" lede="Perspectives on design, technology, business and the art of becoming. No jargon, no invented statistics." />}
+    <ol role="list" class="il-list">
+      {posts.map((p, i) => (
+        <li data-reveal>
+          <a href={`/insights/${p.id}`} class:list={['il-row', { lead: i === 0 }]} data-cursor="Read">
+            <span class="il-cat">{p.data.category}</span>
+            <span class="il-title">{p.data.title}</span>
+            <span class="il-meta"><time datetime={p.data.published.toISOString()}>{formatDate(p.data.published)}</time> · {readingTime(p.body ?? '')} min read</span>
+            <span class="il-arrow"><Icon name="arrow-up-right" /></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    {heading && <a href="/insights" class="link link-underlined il-all">Read the Journal <Icon name="arrow" /></a>}
+  </div>
+</section>
+)}
+
+<style>
+  .il-list {
+    border-top: 1px solid var(--line-strong);
+  }
+  .il-row {
+    display: grid;
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, 3fr) auto 2rem;
+    gap: 0.5rem var(--gutter);
+    align-items: baseline;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .il-cat,
+  .il-meta {
+    font-size: var(--fs-small);
+    color: var(--fg-3);
+  }
+  .il-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    transition: color var(--dur-fast);
+  }
+  .lead .il-title {
+    font-size: clamp(1.75rem, 3.2vw, 3rem);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+  .il-row:hover .il-title {
+    color: var(--accent);
+  }
+  .il-arrow {
+    justify-self: end;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+  .il-row:hover .il-arrow {
+    transform: translate(3px, -3px);
+  }
+  .il-all {
+    margin-top: var(--space-l);
+  }
+  @media (max-width: 760px) {
+    .il-row {
+      grid-template-columns: 1fr 1.5rem;
+    }
+    .il-cat,
+    .il-title,
+    .il-meta {
+      grid-column: 1;
+    }
+    .il-arrow {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+</style>

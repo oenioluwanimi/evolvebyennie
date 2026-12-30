@@ -1,0 +1,60 @@
+---
+/**
+ * Contact channels beside a form. Only channels the owner has configured are
+ * rendered; nothing here is invented. Response-time copy is a stated intention.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { site, whatsappLink } from '@/config/site';
+interface Props { heading?: string; note?: string }
+const { heading = 'Other ways to begin', note } = Astro.props;
+const c = site.contact;
+const wa = whatsappLink('Hello Evolve by Ennie — I would like to talk about a project.');
+const channels = [
+  c.email && { label: 'Email', value: c.email, href: `mailto:${c.email}` },
+  c.phone && { label: 'Telephone', value: c.phone, href: `tel:${c.phone.replace(/\s+/g, '')}` },
+  wa && { label: 'WhatsApp', value: 'Message the studio', href: wa, external: true },
+  c.bookingUrl && { label: 'Book a call', value: 'Choose a time', href: c.bookingUrl, external: true },
+].filter(Boolean) as { label: string; value: string; href: string; external?: boolean }[];
+---
+<aside class="ca" aria-label="Contact details">
+  <div class="ca-block">
+    <p class="eyebrow no-rule">{heading}</p>
+    {channels.length > 0 ? (
+      <ul role="list" class="ca-list">
+        {channels.map((ch) => (
+          <li>
+            <span class="t-subtle t-small">{ch.label}</span>
+            <a href={ch.href} class="ca-link" {...(ch.external ? { target: '_blank', rel: 'noopener' } : {})}>{ch.value} <Icon name="arrow-up-right" /></a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="t-subtle">The form is the best way to reach the studio. Direct channels will be listed here once they are confirmed.</p>
+    )}
+  </div>
+  <div class="ca-block">
+    <p class="eyebrow no-rule">Studio</p>
+    <p>{site.location.city}, {site.location.country}<br /><span class="t-subtle">Working with clients in Nigeria and internationally.</span></p>
+    <p class="t-small t-subtle">Lagos time · <span data-studio-clock>—</span></p>
+  </div>
+  <div class="ca-block">
+    <p class="eyebrow no-rule">What happens next</p>
+    <ol class="ca-steps">
+      <li>We read your message properly — usually {c.responseTime}.</li>
+      <li>If it is a fit, we suggest a short discovery conversation.</li>
+      <li>You receive a written proposal with clear scope and a confirmed quotation.</li>
+    </ol>
+  </div>
+  {note && <p class="notice t-small">{note}</p>}
+</aside>
+
+<style>
+  .ca { display: grid; gap: 2.25rem; align-content: start; }
+  .ca-block { display: grid; gap: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .ca-list { display: grid; gap: 1rem; }
+  .ca-list li { display: grid; gap: 0.15rem; }
+  .ca-link { font-family: var(--font-display); font-size: 1.15rem; color: var(--fg); text-decoration: none; display: inline-flex; gap: 0.35rem; align-items: center; }
+  .ca-link:hover { color: var(--accent); }
+  .ca-steps { padding-left: 1.2rem; display: grid; gap: 0.5rem; color: var(--fg-2); }
+  .ca-steps li::marker { color: var(--accent); font-family: var(--font-display); }
+</style>

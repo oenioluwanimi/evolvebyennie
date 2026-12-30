@@ -1,0 +1,100 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import FounderPortrait from '@/components/brand/FounderPortrait.astro';
+import AboutLenses from '@/components/about/AboutLenses.astro';
+import ProcessTimeline from '@/components/about/ProcessTimeline.astro';
+import FinalCta from '@/components/sections/FinalCta.astro';
+import { site } from '@/config/site';
+import { breadcrumbSchema, founderSchema } from '@/lib/seo/schema';
+
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'About', href: '/about' }];
+const values = [
+  { t: 'Clarity over cleverness', b: 'If an idea needs explaining, the design is not finished. We favour work people understand immediately.' },
+  { t: 'Honest by default', b: 'Published prices, realistic timelines and no invented results. We would rather lose a project than mislead a client.' },
+  { t: 'Built to be lived with', b: 'Everything we make has to work on an ordinary day, for the team that uses it — not only on launch day.' },
+  { t: 'Craft in the details', b: 'Typography, spacing, motion and copy are where trust is quietly earned or lost.' },
+  { t: 'Continuous improvement', b: 'Launch is a milestone, not an ending. We measure, learn and keep evolving the work.' },
+];
+const principles = [
+  { t: 'Creative intelligence', b: 'We challenge the obvious, explore the unexpected and approach every project with imagination and intention.' },
+  { t: 'Human understanding', b: 'We create for real people. Meaningful digital experiences begin with understanding their needs, behaviours and expectations.' },
+  { t: 'Technological curiosity', b: 'We embrace emerging technologies, explore new possibilities and use innovation to create better digital experiences.' },
+  { t: 'Strategic thinking', b: 'Every creative decision should serve a purpose. We connect design and technology with meaningful business objectives.' },
+  { t: 'Continuous evolution', b: 'We believe relevance is not a destination. It is an ongoing process of learning, adapting, improving and becoming.' },
+];
+const statement = 'Businesses should never stand still.'.split(' ');
+---
+<BaseLayout title="About the Studio & Founder" description={`${site.name} is an independent digital studio in Lagos founded by ${site.founder.name}. Five principles guide the work: creative intelligence, human understanding, technological curiosity, strategic thinking and continuous evolution.`} jsonLd={[breadcrumbSchema(crumbs), founderSchema()]}>
+  <PageHero title="A studio that understands" accent="how businesses run." lede="Evolve by Ennie is an independent, multidisciplinary digital studio based in Lagos and working with businesses everywhere. We design what customers see — and the systems behind it." crumbs={crumbs} size="h1" art="strata" tone="rose" layout="stage" eyebrow="About — the studio in five scenes" scene="about" />
+
+  <section id="founder" class="section tone-inverse" aria-labelledby="founder-h">
+    <div class="container grid fd">
+      <div class="fd-photo" data-reveal="clip"><FounderPortrait eager /></div>
+      <div class="fd-copy">
+        <p class="eyebrow" data-reveal><span class="idx">(01)</span>Founder</p>
+        <h2 id="founder-h" class="t-h2" data-reveal="lines">{site.founder.name}</h2>
+        <p class="serif fd-role" data-reveal>{site.founder.role}</p>
+        <div class="prose" data-reveal>
+          <p>{site.founder.intro}</p>
+          <p>
+            That mix is the studio’s advantage. Many agencies can make a business look better. Fewer stop to ask how enquiries are handled, how appointments are booked, what happens after a sale — or what a team will realistically maintain. We ask those questions first, so the work we deliver is beautiful <em>and</em> practical.
+          </p>
+          <p>{site.founder.statement}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <AboutLenses lenses={principles} index="02" />
+
+  <section class="section tone-inverse" aria-labelledby="phil-h">
+    <div class="container grid">
+      <div class="ph-side">
+        <p class="eyebrow" data-reveal><span class="idx">(03)</span>What we value</p>
+        <h2 id="phil-h" class="t-h2 kin-statement"><span class="visually-hidden">Businesses should never stand still.</span><span aria-hidden="true">{statement.map((w, i) => <span class="kw" style={`--w:${i}`}>{w}{' '}</span>)}</span></h2>
+        <p class="t-muted" data-reveal>Technology should not merely look impressive. It should solve real problems, open new opportunities and make life better for customers and teams alike.</p>
+      </div>
+      <dl class="values" data-reveal="stagger">
+        {values.map((v) => <div><dt>{v.t}</dt><dd>{v.b}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <ProcessTimeline index="04" />
+
+  <FinalCta title="Let’s build something" accent="that lasts." lede="Whether you are launching, rebuilding or ready to grow, we would be glad to hear about it." />
+</BaseLayout>
+
+<style>
+  .fd { align-items: start; row-gap: var(--space-l); }
+  .fd-photo { grid-column: 1 / 6; position: sticky; top: calc(var(--header-h) + 2rem); }
+  .fd-copy { grid-column: 7 / -1; display: grid; gap: 1.25rem; }
+  .fd-role { font-size: 1.6rem; color: var(--accent); }
+  /* Kinetic statement: each word steps out of the dark as it crosses the frame. */
+  .kin-statement { font-size: clamp(2.6rem, 6vw, 5.5rem); line-height: 0.98; letter-spacing: -0.05em; }
+  .kw { display: inline-block; }
+  .kw:nth-child(n + 4) { font-family: var(--font-serif); font-style: italic; color: var(--accent); letter-spacing: -0.02em; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .kw {
+        animation: kw-in linear both;
+        animation-timeline: view();
+        animation-range: entry calc(20% + var(--w) * 8%) cover calc(30% + var(--w) * 6%);
+      }
+    }
+  }
+  @keyframes kw-in {
+    from { opacity: 0.08; transform: translateY(0.35em) rotate(3deg); filter: blur(6px); }
+  }
+  .ph-side { grid-column: 1 / 6; display: grid; gap: 1.25rem; align-content: start; }
+  .values { grid-column: 7 / -1; margin: 0; border-top: 1px solid var(--line-strong); }
+  .values div { padding: 1.25rem 0; border-bottom: 1px solid var(--line); display: grid; gap: 0.35rem; }
+  .values dt { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; letter-spacing: -0.025em; }
+  .values dd { margin: 0; color: var(--fg-2); }
+  @media (max-width: 960px) {
+    .fd-photo, .fd-copy, .ph-side, .values { grid-column: 1 / -1; }
+    .fd-photo { position: static; max-width: 440px; }
+    .values { margin-top: 2rem; }
+  }
+</style>
