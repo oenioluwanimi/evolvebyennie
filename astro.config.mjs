@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import node from '@astrojs/node';
+import vercel from '@astrojs/vercel';
 
 const env = loadEnv(process.env.NODE_ENV ?? 'development', process.cwd(), '');
 
@@ -20,7 +21,10 @@ export default defineConfig({
   build: { format: 'directory' },
   // Static by default; only routes that export `prerender = false` (the enquiry API) run on the server.
   output: 'static',
-  adapter: node({ mode: 'standalone' }),
+  // On Vercel (which sets VERCEL=1 during its builds) the Vercel adapter turns the enquiry API into
+  // a serverless function and serves everything else as static files. Elsewhere, including local
+  // testing (`node ./dist/server/entry.mjs`), the standalone Node server is used.
+  adapter: process.env.VERCEL ? vercel() : node({ mode: 'standalone' }),
   integrations: [
     react(),
     ...(site

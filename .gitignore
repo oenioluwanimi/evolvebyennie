@@ -28,3 +28,6 @@ playwright-report/
 
 # recovery checkpoints (local only)
 .baseline/
+
+# Vercel build output
+.vercel/
