@@ -130,7 +130,7 @@ Edit **`src/config/site.ts`**.
 
    `portraitLandscape` and `portraitMonochrome` work the same way.
 
-The founder's portrait (`public/images/founder/portrait.webp`, 720 × 1080, supplied by the owner) is now in place. If `portrait` is set back to `null`, the site shows abstract brand artwork captioned "Portrait session forthcoming" instead. It never uses a stand-in person. The same `portrait` setting feeds the About page and the homepage founder section, so replacing it in one place updates both.
+The founder's portrait (`public/images/founder/portrait.webp`, 854 × 1280, supplied by the owner) is now in place. If `portrait` is set back to `null`, the site shows abstract brand artwork captioned "Portrait session forthcoming" instead. It never uses a stand-in person. The same `portrait` setting feeds the About page and the homepage founder section, so replacing it in one place updates both.
 
 ### Add or update a project
 
@@ -360,7 +360,7 @@ In both cases, set the environment variables in the host's dashboard. Nothing ha
 - **In-memory rate limiter.** It resets on restart, and isn't shared between instances. For multi-instance or serverless hosting, swap `src/lib/security/rate-limit.ts` for a Redis or Upstash store.
 - **Enquiries aren't stored.** The site keeps no database: enquiries exist only in email or webhook delivery. Use the webhook to log them to a CRM or spreadsheet.
 - **Project content is pending.** All case studies are `details-pending`, with generated covers, until client approval and real imagery arrive.
-- **Founder photography.** One portrait is in place (720 × 1080). A larger original (about 1600 px tall) would look sharper on high-density screens; landscape and monochrome variants fall back to it.
+- **Founder photography.** One portrait is in place (854 × 1280). A larger original (about 1600 px tall) would look sharper on high-density screens; landscape and monochrome variants fall back to it.
 - **Legal pages are drafts.** Privacy and Terms are clearly labelled as drafts for professional legal review.
 - **The Three.js chunk is large** (over 500 kB). It is lazy-loaded and never blocks first paint.
 - **Open Graph image.** `public/og/default.png` is a single shared image. Per-page images can be passed through the layout's `image` prop.

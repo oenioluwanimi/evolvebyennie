@@ -59,9 +59,9 @@ export const site = {
      */
     portrait: {
       src: '/images/founder/portrait.webp',
-      alt: 'Enioluwanimi Oladele, Founder and Creative Director of Evolve by Ennie, in a black off-the-shoulder gown, standing before ivory drapes',
-      width: 720,
-      height: 1080,
+      alt: 'Enioluwanimi Oladele, Founder and Creative Director of Evolve by Ennie, in a black gown, seated on a wooden chair before ivory drapes',
+      width: 854,
+      height: 1280,
     } as FounderPortrait | null,
     portraitLandscape: null as FounderPortrait | null,
     portraitMonochrome: null as FounderPortrait | null,
