@@ -7,7 +7,7 @@ topic: Branding
 cover: memory
 coverAlt: A single curved mark at the centre of widening rings, fading outwards.
 author: The Evolve Journal
-status: draft
+status: published
 published: 2026-12-14
 service: branding
 related:

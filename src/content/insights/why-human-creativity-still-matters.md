@@ -7,7 +7,7 @@ topic: AI
 cover: mind
 coverAlt: An even grid of dots crossed by a single hand-drawn line that does not follow it.
 author: The Evolve Journal
-status: draft
+status: published
 published: 2026-12-14
 service: strategy
 related:

@@ -7,7 +7,7 @@ topic: Change
 cover: tide
 coverAlt: Many wavy lines flowing across the cover, with one short straight line in accent colour that does not move.
 author: The Evolve Journal
-status: draft
+status: published
 published: 2026-12-14
 service: strategy
 related:

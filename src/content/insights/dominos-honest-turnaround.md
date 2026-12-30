@@ -7,7 +7,7 @@ topic: Branding
 cover: tracker
 coverAlt: Five arcs completing a circle in sequence, the last one glowing, like an order moving through its stages.
 author: The Evolve Journal
-status: draft
+status: published
 published: 2026-12-27
 service: branding
 related:

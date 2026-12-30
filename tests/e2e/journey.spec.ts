@@ -132,9 +132,9 @@ test.describe('contextual colour tokens', () => {
 });
 
 test.describe('The Evolve Journal', () => {
-  // Every article currently awaits the owner's approval (status: draft), and the old pieces were
-  // retired. None of them may exist in a production build.
-  const drafts = ['the-beauty-of-becoming', 'why-human-creativity-still-matters', 'the-business-of-being-remembered', 'the-cost-of-standing-still', 'dominos-honest-turnaround'];
+  // The five approved articles are published (December 2026); the pieces retired in the editorial
+  // review must never come back in a production build.
+  const published = ['the-beauty-of-becoming', 'why-human-creativity-still-matters', 'the-business-of-being-remembered', 'the-cost-of-standing-still', 'dominos-honest-turnaround'];
   const retired = ['nigeria-single-window-exports', 'website-cost-nigeria', 'automated-follow-ups', 'healthcare-digital-presence', 'instagram-is-not-enough', 'local-seo-small-business', 'signs-you-need-a-redesign', 'why-website-maintenance-matters'];
 
   test('the index presents the journal, its filters, and a graceful state before anything is published', async ({ page }) => {
@@ -153,12 +153,16 @@ test.describe('The Evolve Journal', () => {
     await expect(section).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('drafts and retired articles are never part of a production build', async ({ page, request }) => {
-    for (const slug of [...drafts, ...retired]) expect((await request.get(`/insights/${slug}`)).status(), slug).toBe(404);
+  test('the published articles are live, the featured story leads, and retired pieces stay gone', async ({ page, request }) => {
+    for (const slug of published) expect((await request.get(`/insights/${slug}`)).status(), slug).toBe(200);
+    for (const slug of retired) expect((await request.get(`/insights/${slug}`)).status(), slug).toBe(404);
+    await page.goto('/insights');
+    await expect(page.locator('.lead')).toHaveAttribute('href', '/insights/the-beauty-of-becoming');
+    await expect(page.getByRole('button', { name: /^All/ })).toContainText(String(published.length));
     for (const path of ['/insights', '/']) {
       await page.goto(path);
       await expect(page.getByText(/Draft|Local review|pending approval/)).toHaveCount(0);
-      for (const slug of [...drafts, ...retired]) await expect(page.locator(`a[href="/insights/${slug}"]`)).toHaveCount(0);
+      for (const slug of retired) await expect(page.locator(`a[href="/insights/${slug}"]`)).toHaveCount(0);
     }
   });
 

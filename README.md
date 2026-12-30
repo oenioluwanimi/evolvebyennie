@@ -376,5 +376,5 @@ In both cases, set the environment variables in the host's dashboard. Nothing ha
 7. **Founder copy and photography.** Review `founder.statement` and `founder.intro`. Optionally supply a higher-resolution portrait and landscape or monochrome variants.
 8. **Legal.** Have the Privacy and Terms drafts reviewed, including how Nigeria's data-protection law applies.
 9. **Analytics.** Decide whether to enable GA4. If you do, consider adding a cookie notice and update the privacy notice.
-10. **Journal drafts.** All five Journal articles are `status: draft`, awaiting your review on the local server. Check them, and their sources, before publishing.
+10. **Journal.** The five Journal articles were approved and published in December 2026. New articles start as `status: draft` until you approve them.
 11. **Healthcare work.** Any system that handles patient data needs its regulatory requirements confirmed before it is built. The site makes no compliance claims.

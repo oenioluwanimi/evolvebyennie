@@ -7,7 +7,7 @@ topic: Metamorphosis
 cover: butterfly
 coverAlt: Nested outlines of a butterfly's wings drawn in ivory and rose on oxblood, like growth rings.
 author: The Evolve Journal
-status: draft
+status: published
 published: 2026-12-14
 service: strategy
 related:
